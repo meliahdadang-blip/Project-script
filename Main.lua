@@ -374,7 +374,6 @@ local function _0xStartMainMenu()
 		pcall(makefolder, _0xFolderName)
 	end
 
-	-- Link raw indeks dari GitHub & basis rilis
 	local _0xIndexRawUrl = "https://raw.githubusercontent.com/meliahdadang-blip/Project-script/refs/heads/main/maps_vip.json"
 	local _0xReleaseBaseUrl = "https://github.com/meliahdadang-blip/Project-script/releases/download/V1.0-maps/"
 
@@ -405,7 +404,7 @@ local function _0xStartMainMenu()
 	local _0xReplayIdx = 1
 	local _0xReplaySrc = {}
 	local _0xSpeedMult = 1.0
-	local _0xIs10xActive = false
+	local _0xIs1_1xActive = false
 	local _0xIs1_2xActive = false
 	local _0xMoveThresh = 0.8
 	local _0xAvgSpeed = 16
@@ -680,17 +679,17 @@ local function _0xStartMainMenu()
 	_0xBtnPause.Parent = _0xFloatBox
 	Instance.new("UICorner", _0xBtnPause).CornerRadius = UDim.new(0, 7)
 
-	local _0xBtn10x = Instance.new("TextButton")
-	_0xBtn10x.Size = UDim2.new(0, 44, 0, 38)
-	_0xBtn10x.Position = UDim2.new(0.5, -22, 0, 60)
-	_0xBtn10x.BackgroundColor3 = Color3.fromRGB(55, 55, 72)
-	_0xBtn10x.Text = "10X\nOFF"
-	_0xBtn10x.TextColor3 = Color3.fromRGB(255, 255, 255)
-	_0xBtn10x.Font = Enum.Font.GothamBold
-	_0xBtn10x.TextSize = 8
-	_0xBtn10x.BorderSizePixel = 0
-	_0xBtn10x.Parent = _0xFloatBox
-	Instance.new("UICorner", _0xBtn10x).CornerRadius = UDim.new(0, 7)
+	local _0xBtn1_1x = Instance.new("TextButton")
+	_0xBtn1_1x.Size = UDim2.new(0, 44, 0, 38)
+	_0xBtn1_1x.Position = UDim2.new(0.5, -22, 0, 60)
+	_0xBtn1_1x.BackgroundColor3 = Color3.fromRGB(55, 55, 72)
+	_0xBtn1_1x.Text = "1.1X\nOFF"
+	_0xBtn1_1x.TextColor3 = Color3.fromRGB(255, 255, 255)
+	_0xBtn1_1x.Font = Enum.Font.GothamBold
+	_0xBtn1_1x.TextSize = 8
+	_0xBtn1_1x.BorderSizePixel = 0
+	_0xBtn1_1x.Parent = _0xFloatBox
+	Instance.new("UICorner", _0xBtn1_1x).CornerRadius = UDim.new(0, 7)
 
 	local _0xBtn1_2x = Instance.new("TextButton")
 	_0xBtn1_2x.Size = UDim2.new(0, 44, 0, 38)
@@ -910,15 +909,15 @@ local function _0xStartMainMenu()
 	end)
 
 	local function _0xRefreshSpeedState()
-		_0xSpeedMult = _0xIs1_2xActive and 1.2 or (_0xIs10xActive and 10.0 or 1.0)
-		_0xBtn10x.Text = _0xIs10xActive and "10X\nON" or "10X\nOFF"
-		_0xBtn10x.BackgroundColor3 = _0xIs10xActive and Color3.fromRGB(114, 9, 183) or Color3.fromRGB(55, 55, 72)
+		_0xSpeedMult = _0xIs1_2xActive and 1.2 or (_0xIs1_1xActive and 1.1 or 1.0)
+		_0xBtn1_1x.Text = _0xIs1_1xActive and "1.1X\nON" or "1.1X\nOFF"
+		_0xBtn1_1x.BackgroundColor3 = _0xIs1_1xActive and Color3.fromRGB(114, 9, 183) or Color3.fromRGB(55, 55, 72)
 		_0xBtn1_2x.Text = _0xIs1_2xActive and "1.2X\nON" or "1.2X\nOFF"
 		_0xBtn1_2x.BackgroundColor3 = _0xIs1_2xActive and Color3.fromRGB(239, 35, 60) or Color3.fromRGB(55, 55, 72)
 	end
 
-	_0xBtn10x.MouseButton1Click:Connect(function() _0xIs10xActive = not _0xIs10xActive; if _0xIs10xActive then _0xIs1_2xActive = false end; _0xRefreshSpeedState() end)
-	_0xBtn1_2x.MouseButton1Click:Connect(function() _0xIs1_2xActive = not _0xIs1_2xActive; if _0xIs1_2xActive then _0xIs10xActive = false end; _0xRefreshSpeedState() end)
+	_0xBtn1_1x.MouseButton1Click:Connect(function() _0xIs1_1xActive = not _0xIs1_1xActive; if _0xIs1_1xActive then _0xIs1_2xActive = false end; _0xRefreshSpeedState() end)
+	_0xBtn1_2x.MouseButton1Click:Connect(function() _0xIs1_2xActive = not _0xIs1_2xActive; if _0xIs1_2xActive then _0xIs1_1xActive = false end; _0xRefreshSpeedState() end)
 
 	_0xBtnLine.MouseButton1Click:Connect(function()
 		_0xSetRouteVisibility(not _0xShowRoute)
