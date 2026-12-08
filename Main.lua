@@ -374,10 +374,9 @@ local function _0xStartMainMenu()
 		pcall(makefolder, _0xFolderName)
 	end
 
-	-- Terhubung ke maps_vip.json di cabang 'utama' & file JSON di release tag 'V1.0-peta'
-	local _0xReleaseTag = "V1.0-peta"
-	local _0xIndexRawUrl = "https://raw.githubusercontent.com/meliahdadang-blip/Skrip%20proyek/utama/maps_vip.json"
-	local _0xReleaseBaseUrl = "https://github.com/meliahdadang-blip/Skrip%20proyek/releases/download/" .. _0xReleaseTag .. "/"
+	-- Link raw indeks dari GitHub & basis rilis
+	local _0xIndexRawUrl = "https://raw.githubusercontent.com/meliahdadang-blip/Project-script/refs/heads/main/maps_vip.json"
+	local _0xReleaseBaseUrl = "https://github.com/meliahdadang-blip/Project-script/releases/download/V1.0-maps/"
 
 	local _0xFallbackMaps = {
 		{ label = "Abysalv2", file = "abysalv2.json" },
@@ -1008,7 +1007,6 @@ local function _0xStartMainMenu()
 		return false, tostring(_0xRes2 or _0xRes or "HttpGet gagal")
 	end
 
-	-- Mengembalikan: listMaps, isFromIndex, statusDetail
 	local function _0xFetchReleaseAssetList()
 		local _0xCacheBustUrl = _0xIndexRawUrl .. "?t=" .. tostring(os.time())
 		local _0xOk, _0xRawIndex = _0xHttpGetSafe(_0xCacheBustUrl)
