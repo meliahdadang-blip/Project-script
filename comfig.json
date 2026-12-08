@@ -4,5 +4,4 @@
   "aktif": true,
   "pesan_sambutan": "Koneksi JSON berhasil!",
   "script_utama": "https://raw.githubusercontent.com/meliahdadang-blip/Project-script/refs/heads/main/Main.lua"
-  "script_utama": "https://raw.githubusercontent.com/meliahdadang-blip/Project-script/refs/heads/main/Motion-v3.lua"
 }
