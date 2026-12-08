@@ -1,5 +1,4 @@
-
--- [[ MOTION CORE HDRX V3 — FULL EDITION + KEY VIP EXACT MATCH + HANGUS & KICK (CONNECTED) ]] --
+-- [[ MOTION CORE HDRX V3 — FULL EDITION + KEY VIP EXACT MATCH + HANGUS & KICK + RILIS & MAPS-VIP ]] --
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
@@ -19,15 +18,15 @@ local WIB_OFFSET_SECONDS = 7 * 3600
 local FOLDER_NAME = "MotionCoreHDRX"
 local BIND_STORE_FILE = "MotionCoreHDRX_" .. SCRIPT_TIER .. "_KeyBind.json"
 
--- Koneksi ke repository GitHub yang sudah ada (tanpa file JSON baru)
+-- Koneksi ke repository GitHub yang sudah ada (tanpa membuat file JSON baru)
 local REPO_CONFIG = {
 	owner = "meliahdadang-blip",
 	repo = "Skrip proyek",
 	branch = "utama",
-	mainScriptFile = "Main.lua",
 	v3ScriptFile = "Motion-v3.lua",
 	configJsonFile = "config.json",
 	mapsVipJsonFile = "maps-vip.json",
+	fallbackReleaseTag = "", -- Isi tag rilis jika ingin download langsung tanpa API GitHub
 	cacheBypass = true,
 }
 
@@ -38,73 +37,6 @@ local VIP_TIER_SPEC = {
 	tierCode = "V09",
 	secret = "HDRX_SECRET_VIP_7741_Z",
 }
-
-local function buildRepoRawUrl(fileName)
-	local encodedRepo = HttpService:UrlEncode(REPO_CONFIG.repo)
-	local baseUrl = string.format(
-		"https://raw.githubusercontent.com/%s/%s/%s/%s",
-		REPO_CONFIG.owner,
-		encodedRepo,
-		REPO_CONFIG.branch,
-		fileName
-	)
-	if REPO_CONFIG.cacheBypass then
-		return baseUrl .. "?t=" .. tostring(os.time()) .. "_" .. tostring(math.random(1000, 9999))
-	end
-	return baseUrl
-end
-
-local function fetchRemoteText(url)
-	local okGet, body = pcall(function()
-		return game:HttpGet(url, true)
-	end)
-	if okGet and type(body) == "string" and body ~= "" then
-		return true, body
-	end
-
-	local req = (syn and syn.request) or (http and http.request) or http_request or request
-	if type(req) == "function" then
-		local okReq, res = pcall(req, { Url = url, Method = "GET" })
-		if okReq and type(res) == "table" and type(res.Body) == "string" and res.Body ~= "" then
-			return true, res.Body
-		end
-	end
-
-	return false, nil
-end
-
-local function fetchRepoJson(fileName)
-	local ok, rawText = fetchRemoteText(buildRepoRawUrl(fileName))
-	if not ok or type(rawText) ~= "string" then
-		return nil
-	end
-	local decOk, decoded = pcall(function()
-		return HttpService:JSONDecode(rawText)
-	end)
-	if decOk and type(decoded) == "table" then
-		return decoded
-	end
-	return nil
-end
-
-local function loadRemoteLuaByUrl(url, sessionAuth)
-	local ok, code = fetchRemoteText(url)
-	if not ok or type(code) ~= "string" or #code < 10 then
-		return false, "Gagal mengambil script remote."
-	end
-	if type(sessionAuth) == "table" then
-		getgenv().HDRX_SESSION_AUTH = sessionAuth
-	end
-	local fn, compileErr = loadstring(code)
-	if type(fn) ~= "function" then
-		return false, "Gagal compile script: " .. tostring(compileErr)
-	end
-	local runOk, runErr = pcall(fn)
-	if not runOk then
-		return false, "Gagal menjalankan script: " .. tostring(runErr)
-	end
-	return true, "Berhasil dimuat."
-end
 
 local function getGuiParent()
 	if type(gethui) == "function" then
@@ -163,6 +95,127 @@ local function makeDraggable(frame, handle)
 			update(input)
 		end
 	end)
+end
+
+------------------------------------------------------------------------
+-- HELPER KONEKSI GITHUB (CONFIG.JSON, MAPS-VIP.JSON & RILIS)
+------------------------------------------------------------------------
+local function withCacheBuster(url)
+	if not REPO_CONFIG.cacheBypass then return url end
+	local sep = url:find("?") and "&" or "?"
+	return url .. sep .. "t=" .. tostring(os.time()) .. "_" .. tostring(math.random(1000, 9999))
+end
+
+local function fetchRemoteText(url)
+	local targetUrl = withCacheBuster(url)
+	local okGet, body = pcall(function()
+		return game:HttpGet(targetUrl, true)
+	end)
+	if okGet and type(body) == "string" and #body > 0 then
+		return true, body
+	end
+
+	local req = (syn and syn.request) or (http and http.request) or http_request or request
+	if type(req) == "function" then
+		local okReq, res = pcall(req, { Url = targetUrl, Method = "GET" })
+		if okReq and type(res) == "table" and type(res.Body) == "string" and #res.Body > 0 then
+			return true, res.Body
+		end
+	end
+
+	return false, nil
+end
+
+local function fetchRepoJson(fileName)
+	local encodedRepo = HttpService:UrlEncode(REPO_CONFIG.repo)
+	local url = string.format(
+		"https://raw.githubusercontent.com/%s/%s/%s/%s",
+		REPO_CONFIG.owner,
+		encodedRepo,
+		REPO_CONFIG.branch,
+		fileName
+	)
+	local ok, raw = fetchRemoteText(url)
+	if not ok or type(raw) ~= "string" then return nil end
+
+	local decOk, decoded = pcall(function()
+		return HttpService:JSONDecode(raw)
+	end)
+	return decOk and decoded or nil
+end
+
+local function fetchReleaseAssetMap()
+	local assetMap = {} -- [fileName] = browser_download_url
+	local encodedRepo = HttpService:UrlEncode(REPO_CONFIG.repo)
+	local apiUrl = string.format(
+		"https://api.github.com/repos/%s/%s/releases",
+		REPO_CONFIG.owner,
+		encodedRepo
+	)
+	local ok, rawApi = fetchRemoteText(apiUrl)
+	if ok and type(rawApi) == "string" then
+		local decOk, releases = pcall(function()
+			return HttpService:JSONDecode(rawApi)
+		end)
+		if decOk and type(releases) == "table" then
+			for _, rel in ipairs(releases) do
+				if type(rel) == "table" and type(rel.assets) == "table" then
+					for _, asset in ipairs(rel.assets) do
+						if type(asset) == "table" and type(asset.name) == "string" and type(asset.browser_download_url) == "string" then
+							assetMap[asset.name] = asset.browser_download_url
+						end
+					end
+				end
+			end
+		end
+	end
+	return assetMap
+end
+
+local function resolveVipAssetDownloadUrl(fileName, assetMap)
+	if type(assetMap) == "table" and type(assetMap[fileName]) == "string" then
+		return assetMap[fileName]
+	end
+	if REPO_CONFIG.fallbackReleaseTag ~= "" then
+		local encodedRepo = HttpService:UrlEncode(REPO_CONFIG.repo)
+		local encodedFile = HttpService:UrlEncode(fileName)
+		return string.format(
+			"https://github.com/%s/%s/releases/download/%s/%s",
+			REPO_CONFIG.owner,
+			encodedRepo,
+			REPO_CONFIG.fallbackReleaseTag,
+			encodedFile
+		)
+	end
+	return nil
+end
+
+local function downloadVipReleaseJson(fileName, assetMap, saveLocal)
+	local dlUrl = resolveVipAssetDownloadUrl(fileName, assetMap)
+	if not dlUrl then
+		return nil, "Link rilis untuk [" .. tostring(fileName) .. "] belum ditemukan."
+	end
+
+	local ok, rawJson = fetchRemoteText(dlUrl)
+	if not ok or type(rawJson) ~= "string" then
+		return nil, "Gagal mengunduh [" .. tostring(fileName) .. "] dari rilis."
+	end
+
+	local decOk, decoded = pcall(function()
+		return HttpService:JSONDecode(rawJson)
+	end)
+	if not decOk or type(decoded) ~= "table" then
+		return nil, "Format JSON tidak valid pada [" .. tostring(fileName) .. "]."
+	end
+
+	if saveLocal and type(writefile) == "function" then
+		if type(makefolder) == "function" and type(isfolder) == "function" and not isfolder(FOLDER_NAME) then
+			pcall(makefolder, FOLDER_NAME)
+		end
+		pcall(writefile, FOLDER_NAME .. "/" .. fileName, rawJson)
+	end
+
+	return decoded, nil
 end
 
 ------------------------------------------------------------------------
@@ -458,22 +511,22 @@ local function activateAndValidateKey(rawInput)
 	return true, key, expiresAt, boundUid, "[VIP] Aktif @" .. player.Name .. " (" .. tostring(currentUid) .. ") | Sisa: " .. formatHMS(remaining)
 end
 
--- Sinkronisasi sesi bila sudah di-input/divalidasi dari Main.lua
-local function tryBindExternalSession()
-	local auth = getgenv().HDRX_SESSION_AUTH
-	if type(auth) == "table" and type(auth.expiresAt) == "number" then
-		activeKey = auth.key
-		activeExpiresAt = auth.expiresAt
-		activeBoundUid = auth.boundUid or player.UserId
-		return true
-	end
-	return false
-end
-
 ------------------------------------------------------------------------
 -- 1. MENU INPUT KEY VIP (EXACT MATCH / AUTO-BIND USERID PERTAMA)
 ------------------------------------------------------------------------
 local function showKeyInputGate(onSuccess)
+	local auth = getgenv().HDRX_SESSION_AUTH
+	if type(auth) == "table" and type(auth.expiresAt) == "number" and type(auth.key) == "string" then
+		local okExisting, key, exp, boundUid = activateAndValidateKey(auth.key)
+		if okExisting then
+			activeKey = key
+			activeExpiresAt = exp
+			activeBoundUid = boundUid
+			onSuccess()
+			return
+		end
+	end
+
 	local guiParent = getGuiParent()
 	local existing = guiParent:FindFirstChild("HDRX_KeyInputGui")
 	if existing then existing:Destroy() end
@@ -577,9 +630,8 @@ local function startMotionCoreV3()
 		pcall(makefolder, FOLDER_NAME)
 	end
 
-	-- Sinkronkan data dari config.json & maps-vip.json yang sudah ada di repo
 	local repoConfig = fetchRepoJson(REPO_CONFIG.configJsonFile)
-	local repoMapsVip = fetchRepoJson(REPO_CONFIG.mapsVipJsonFile)
+	local releaseAssetMap = {}
 
 	local character = player.Character or player.CharacterAdded:Wait()
 	local rootPart = character:WaitForChild("HumanoidRootPart")
@@ -633,7 +685,6 @@ local function startMotionCoreV3()
 
 	local function enforceTrialOrKick()
 		if trialExpired then return true end
-		if type(activeExpiresAt) ~= "number" then return false end
 		local rem = getRemainingSeconds()
 		if trialLabel then
 			trialLabel.Text = "[VIP] Sisa: " .. formatHMS(rem)
@@ -936,7 +987,7 @@ local function startMotionCoreV3()
 	trialLabel.Size = UDim2.new(0, 100, 0, 24)
 	trialLabel.Position = UDim2.new(0, 5, 1, -30)
 	trialLabel.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
-	trialLabel.Text = type(activeExpiresAt) == "number" and ("[VIP] Sisa: " .. formatHMS(getRemainingSeconds())) or "[VIP] Linked"
+	trialLabel.Text = "[VIP] Sisa: " .. formatHMS(getRemainingSeconds())
 	trialLabel.TextColor3 = Color3.fromRGB(255, 183, 3)
 	trialLabel.Font = Enum.Font.GothamBold
 	trialLabel.TextSize = 8
@@ -1013,8 +1064,8 @@ local function startMotionCoreV3()
 	local btnLoop          = createContentBtn(tabRecordPage, "LOOP: [OFF]", Color3.fromRGB(60, 60, 75), 194, 130, 125)
 	local btnTeleportStart = createContentBtn(tabRecordPage, "TELEPORT TITIK AWAL", Color3.fromRGB(67, 137, 238), 225, 5, 250)
 
-	-- TAB 2: SAVE & LOAD (DENGAN LIST FILE KLIK TANPA KETIK)
-  local slotLabel = Instance.new("TextLabel")
+	-- TAB 2: SAVE & LOAD + MAPS-VIP.JSON & RILIS
+	local slotLabel = Instance.new("TextLabel")
 	slotLabel.Size = UDim2.new(0, 250, 0, 18)
 	slotLabel.Position = UDim2.new(0, 5, 0, 5)
 	slotLabel.Text = "SLOT AKTIF: 1 / 1 TOTAL"
@@ -1077,7 +1128,7 @@ local function startMotionCoreV3()
 	infoLabel.Size = UDim2.new(0, 250, 0, 38)
 	infoLabel.Position = UDim2.new(0, 5, 0, 284)
 	infoLabel.BackgroundTransparency = 1
-	infoLabel.Text = "Klik file di atas untuk load tanpa mengetik"
+	infoLabel.Text = "Klik file lokal atau peta VIP Rilis untuk load"
 	infoLabel.TextColor3 = Color3.fromRGB(0, 255, 127)
 	infoLabel.Font = Enum.Font.Gotham
 	infoLabel.TextSize = 8
@@ -1109,8 +1160,7 @@ local function startMotionCoreV3()
 	configInfoLbl.Size = UDim2.new(0, 250, 0, 42)
 	configInfoLbl.Position = UDim2.new(0, 5, 0, 126)
 	configInfoLbl.BackgroundTransparency = 1
-	local mapsVipCount = (type(repoMapsVip) == "table" and #repoMapsVip) or 0
-	configInfoLbl.Text = "@" .. player.Name .. " | UID: " .. tostring(player.UserId) .. " [VIP] | Maps: " .. tostring(mapsVipCount)
+	configInfoLbl.Text = "@" .. player.Name .. " | UID: " .. tostring(player.UserId) .. " [VIP]"
 	configInfoLbl.TextColor3 = Color3.fromRGB(0, 212, 255)
 	configInfoLbl.Font = Enum.Font.Gotham
 	configInfoLbl.TextSize = 8
@@ -1197,6 +1247,22 @@ local function startMotionCoreV3()
 		end
 	end
 
+	local function loadVipReleaseFile(fileName, dispName)
+		if enforceTrialOrKick() then return end
+		if infoLabel then
+			infoLabel.Text = "Mengunduh rilis [" .. tostring(dispName) .. "]..."
+			infoLabel.TextColor3 = Color3.fromRGB(255, 183, 3)
+		end
+
+		local decoded, err = downloadVipReleaseJson(fileName, releaseAssetMap, true)
+		if decoded and loadDecodedSlotsIntoSession(decoded, "Loaded VIP Rilis: [" .. tostring(dispName) .. "]") then
+			inputBox.Text = tostring(dispName)
+		elseif infoLabel then
+			infoLabel.Text = err or "Gagal memuat JSON rilis!"
+			infoLabel.TextColor3 = Color3.fromRGB(255, 75, 75)
+		end
+	end
+
 	local function refreshFileListUI()
 		for _, child in ipairs(fileListFrame:GetChildren()) do
 			if child:IsA("TextButton") or child:IsA("TextLabel") then
@@ -1204,20 +1270,23 @@ local function startMotionCoreV3()
 			end
 		end
 
+		local cnt = 0
+		local seenNames = {}
+
+		-- 1. File lokal di folder MotionCoreHDRX
 		if listfiles and isfolder and isfolder(FOLDER_NAME) then
 			local files = listfiles(FOLDER_NAME)
-			local cnt = 0
-
 			for _, path in ipairs(files) do
 				local fileName = path:match("[^/\\]+$") or path
 				if fileName:match("%.json$") then
 					cnt = cnt + 1
+					seenNames[fileName] = true
 					local disp = fileName:sub(1, -6)
 
 					local fb = Instance.new("TextButton")
 					fb.Size = UDim2.new(1, 0, 0, 22)
 					fb.BackgroundColor3 = Color3.fromRGB(38, 38, 50)
-					fb.Text = "📄 " .. disp
+					fb.Text = "📄 [LOKAL] " .. disp
 					fb.TextColor3 = Color3.fromRGB(220, 220, 220)
 					fb.Font = Enum.Font.Gotham
 					fb.TextSize = 8
@@ -1230,22 +1299,45 @@ local function startMotionCoreV3()
 					end)
 				end
 			end
+		end
 
-			if cnt == 0 then
-				local emp = Instance.new("TextLabel")
-				emp.Size = UDim2.new(1, 0, 0, 22)
-				emp.BackgroundTransparency = 1
-				emp.Text = "Belum ada file .json di " .. FOLDER_NAME
-				emp.TextColor3 = Color3.fromRGB(150, 150, 150)
-				emp.Font = Enum.Font.Gotham
-				emp.TextSize = 8
-				emp.Parent = fileListFrame
+		-- 2. Daftar dari maps-vip.json + Rilis GitHub (tanpa buat JSON baru)
+		releaseAssetMap = fetchReleaseAssetMap()
+		local vipMaps = fetchRepoJson(REPO_CONFIG.mapsVipJsonFile)
+		if type(vipMaps) == "table" then
+			for _, mapFile in ipairs(vipMaps) do
+				if type(mapFile) == "string" and mapFile:match("%.json$") and not seenNames[mapFile] then
+					cnt = cnt + 1
+					seenNames[mapFile] = true
+					local disp = mapFile:sub(1, -6)
+
+					local fb = Instance.new("TextButton")
+					fb.Size = UDim2.new(1, 0, 0, 22)
+					fb.BackgroundColor3 = Color3.fromRGB(45, 32, 62)
+					fb.Text = "⭐ [VIP] " .. disp
+					fb.TextColor3 = Color3.fromRGB(255, 214, 10)
+					fb.Font = Enum.Font.GothamBold
+					fb.TextSize = 8
+					fb.TextXAlignment = Enum.TextXAlignment.Left
+					fb.Parent = fileListFrame
+					Instance.new("UICorner", fb).CornerRadius = UDim.new(0, 4)
+
+					fb.MouseButton1Click:Connect(function()
+						loadVipReleaseFile(mapFile, disp)
+					end)
+				end
 			end
-		else
-			if infoLabel then
-				infoLabel.Text = "Folder " .. FOLDER_NAME .. " tidak tersedia"
-				infoLabel.TextColor3 = Color3.fromRGB(255, 75, 75)
-			end
+		end
+
+		if cnt == 0 then
+			local emp = Instance.new("TextLabel")
+			emp.Size = UDim2.new(1, 0, 0, 22)
+			emp.BackgroundTransparency = 1
+			emp.Text = "Belum ada file .json lokal atau maps-vip.json"
+			emp.TextColor3 = Color3.fromRGB(150, 150, 150)
+			emp.Font = Enum.Font.Gotham
+			emp.TextSize = 8
+			emp.Parent = fileListFrame
 		end
 	end
 
@@ -1653,7 +1745,7 @@ local function startMotionCoreV3()
 		if enforceTrialOrKick() then return end
 		refreshFileListUI()
 		if infoLabel then
-			infoLabel.Text = "Daftar file diperbarui."
+			infoLabel.Text = "Daftar file lokal & VIP diperbarui."
 			infoLabel.TextColor3 = Color3.fromRGB(112, 224, 0)
 		end
 	end)
@@ -1770,8 +1862,4 @@ local function startMotionCoreV3()
 	refreshFileListUI()
 end
 
-if tryBindExternalSession() then
-	startMotionCoreV3()
-else
-	showKeyInputGate(startMotionCoreV3)
-end
+showKeyInputGate(startMotionCoreV3)
