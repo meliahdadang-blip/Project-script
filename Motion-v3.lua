@@ -341,7 +341,6 @@ local function parseAndVerifyExactVipKey(rawInput)
 		return nil, "Key VIP tidak boleh kosong."
 	end
 
-	-- Format: PREFIX-TIERCODE-UID-DUR-NONCE-SIG-EXP<UNIX>
 	local p1, p2, tierCode, uidPart, durLabel, nonce, sig, expStr =
 		cleaned:match("^([A-Z0-9]+)%-([A-Z0-9]+)%-([A-Z0-9]+)%-([A-Z0-9]+)%-([A-Z0-9]+)%-([A-Z0-9]+)%-([A-Z0-9]+)%-EXP(%d+)$")
 
@@ -448,7 +447,6 @@ local function kickPlayer(message)
 	end)
 end
 
--- Mengembalikan: (isValid, key, expiresAt, boundUid, reasonText)
 local function activateAndValidateKey(rawInput)
 	local parsed, errMsg = parseAndVerifyExactVipKey(rawInput)
 	if not parsed then
@@ -1160,7 +1158,8 @@ local function startMotionCoreV3()
 	configInfoLbl.Size = UDim2.new(0, 250, 0, 42)
 	configInfoLbl.Position = UDim2.new(0, 5, 0, 126)
 	configInfoLbl.BackgroundTransparency = 1
-	configInfoLbl.Text = "@" .. player.Name .. " | UID: " .. tostring(player.UserId) .. " [VIP]"
+	local welcomeMsg = (type(repoConfig) == "table" and type(repoConfig.pesan_sambutan) == "string") and repoConfig.pesan_sambutan or ""
+	configInfoLbl.Text = "@" .. player.Name .. " | UID: " .. tostring(player.UserId) .. " [VIP]" .. (welcomeMsg ~= "" and ("\n" .. welcomeMsg) or "")
 	configInfoLbl.TextColor3 = Color3.fromRGB(0, 212, 255)
 	configInfoLbl.Font = Enum.Font.Gotham
 	configInfoLbl.TextSize = 8
@@ -1271,16 +1270,14 @@ local function startMotionCoreV3()
 		end
 
 		local cnt = 0
-		local seenNames = {}
+		local seen = {}
 
-		-- 1. File lokal di folder MotionCoreHDRX
 		if listfiles and isfolder and isfolder(FOLDER_NAME) then
-			local files = listfiles(FOLDER_NAME)
-			for _, path in ipairs(files) do
+			for _, path in ipairs(listfiles(FOLDER_NAME)) do
 				local fileName = path:match("[^/\\]+$") or path
 				if fileName:match("%.json$") then
 					cnt = cnt + 1
-					seenNames[fileName] = true
+					seen[fileName] = true
 					local disp = fileName:sub(1, -6)
 
 					local fb = Instance.new("TextButton")
@@ -1301,14 +1298,13 @@ local function startMotionCoreV3()
 			end
 		end
 
-		-- 2. Daftar dari maps-vip.json + Rilis GitHub (tanpa buat JSON baru)
 		releaseAssetMap = fetchReleaseAssetMap()
 		local vipMaps = fetchRepoJson(REPO_CONFIG.mapsVipJsonFile)
 		if type(vipMaps) == "table" then
 			for _, mapFile in ipairs(vipMaps) do
-				if type(mapFile) == "string" and mapFile:match("%.json$") and not seenNames[mapFile] then
+				if type(mapFile) == "string" and mapFile:match("%.json$") and not seen[mapFile] then
 					cnt = cnt + 1
-					seenNames[mapFile] = true
+					seen[mapFile] = true
 					local disp = mapFile:sub(1, -6)
 
 					local fb = Instance.new("TextButton")
@@ -1333,7 +1329,7 @@ local function startMotionCoreV3()
 			local emp = Instance.new("TextLabel")
 			emp.Size = UDim2.new(1, 0, 0, 22)
 			emp.BackgroundTransparency = 1
-			emp.Text = "Belum ada file .json lokal atau maps-vip.json"
+			emp.Text = "Belum ada file .json di " .. FOLDER_NAME
 			emp.TextColor3 = Color3.fromRGB(150, 150, 150)
 			emp.Font = Enum.Font.Gotham
 			emp.TextSize = 8
