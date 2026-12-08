@@ -389,10 +389,14 @@ local function _0xStartMainMenu()
 	end
 
 	-- Sumber aset map VIP dari GitHub Releases (tag V1.0-peta pada repo Skrip proyek)
-	local _0xReleaseBaseUrl = "https://github.com/meliahdadang-blip/Skrip%20proyek/releases/download/V1.0-peta/"
-	local _0xVipReleaseMaps = {
+	local _0xReleaseTag = "V1.0-peta"
+	local _0xReleaseApiUrl = "https://api.github.com/repos/meliahdadang-blip/Skrip%20proyek/releases/tags/" .. _0xReleaseTag
+	local _0xReleaseBaseUrl = "https://github.com/meliahdadang-blip/Skrip%20proyek/releases/download/" .. _0xReleaseTag .. "/"
+
+	-- Cadangan jika API GitHub sedang terkena limit
+	local _0xFallbackMaps = {
 		{ label = "Zoreni Obstacle", file = "ZORENI.OBSTACLE.json" },
-		{ label = "Abyssal V2", file = "abysalv2.json" },
+		{ label = "Abysalv2", file = "abysalv2.json" },
 		{ label = "Amarta", file = "amarta.json" },
 		{ label = "Archadium", file = "archadium.json" },
 		{ label = "Archernar Obstacle", file = "ARCHERNAR.OBSTACLE.json" },
@@ -403,8 +407,10 @@ local function _0xStartMainMenu()
 		{ label = "Atreus", file = "atreus.json" },
 		{ label = "Bloodblue", file = "bloodblue.json" },
 	}
+
 	local _0xRawJsonCache = {}
 	local _0xIsFetchingMap = false
+	local _0xIsRefreshingList = false
 
 	local _0xRecordedData = {}
 	local _0xVisualParts = {}
@@ -1075,12 +1081,71 @@ local function _0xStartMainMenu()
 		return (_0xStr:gsub(" ", "%%20"))
 	end
 
-	local function _0xFetchReleaseJson(_0xFileName)
-		if _0xRawJsonCache[_0xFileName] then
-			return true, _0xRawJsonCache[_0xFileName]
+	local function _0xFormatLabelFromFile(_0xFileName)
+		local _0xBase = _0xFileName:gsub("%.json$", "")
+		_0xBase = _0xBase:gsub("[._-]+", " "):gsub("^%s*(.-)%s*$", "%1")
+		local _0xFormatted = _0xBase:gsub("(%a)([%w']*)", function(_0xFirst, _0xRest)
+			return string.upper(_0xFirst) .. string.lower(_0xRest)
+		end)
+		return (_0xFormatted ~= "" and _0xFormatted) or _0xFileName
+	end
+
+	local function _0xFetchReleaseAssetList()
+		local _0xOk, _0xRawApi = pcall(function()
+			return game:HttpGet(_0xReleaseApiUrl)
+		end)
+
+		if _0xOk and type(_0xRawApi) == "string" and #_0xRawApi > 0 then
+			_0xRawApi = _0xRawApi:gsub("^\239\187\191", "")
+			local _0xDecOk, _0xDecoded = pcall(function()
+				return _0xHttpService:JSONDecode(_0xRawApi)
+			end)
+
+			if _0xDecOk and type(_0xDecoded) == "table" and type(_0xDecoded.assets) == "table" then
+				local _0xFound = {}
+				for _, _0xAsset in ipairs(_0xDecoded.assets) do
+					if type(_0xAsset) == "table" and type(_0xAsset.name) == "string" then
+						if _0xAsset.name:match("%.json$") then
+							local _0xDownloadUrl = (type(_0xAsset.browser_download_url) == "string" and _0xAsset.browser_download_url ~= "")
+								and _0xAsset.browser_download_url
+								or (_0xReleaseBaseUrl .. _0xEncodeSpaces(_0xAsset.name))
+							table.insert(_0xFound, {
+								label = _0xFormatLabelFromFile(_0xAsset.name),
+								file = _0xAsset.name,
+								url = _0xDownloadUrl,
+							})
+						end
+					end
+				end
+
+				table.sort(_0xFound, function(_0xA, _0xB)
+					return string.lower(_0xA.label) < string.lower(_0xB.label)
+				end)
+
+				if #_0xFound > 0 then
+					return _0xFound, true
+				end
+			end
 		end
 
-		local _0xUrl = _0xReleaseBaseUrl .. _0xEncodeSpaces(_0xFileName)
+		local _0xFallbackCopy = {}
+		for _, _0xItem in ipairs(_0xFallbackMaps) do
+			table.insert(_0xFallbackCopy, {
+				label = _0xItem.label,
+				file = _0xItem.file,
+				url = _0xReleaseBaseUrl .. _0xEncodeSpaces(_0xItem.file),
+			})
+		end
+		return _0xFallbackCopy, false
+	end
+
+	local function _0xFetchReleaseJson(_0xMapInfo)
+		local _0xCacheKey = _0xMapInfo.file
+		if _0xRawJsonCache[_0xCacheKey] then
+			return true, _0xRawJsonCache[_0xCacheKey]
+		end
+
+		local _0xUrl = _0xMapInfo.url or (_0xReleaseBaseUrl .. _0xEncodeSpaces(_0xMapInfo.file))
 		local _0xOk, _0xBody = pcall(function()
 			return game:HttpGet(_0xUrl)
 		end)
@@ -1090,11 +1155,11 @@ local function _0xStartMainMenu()
 		end
 
 		_0xBody = _0xBody:gsub("^\239\187\191", "")
-		_0xRawJsonCache[_0xFileName] = _0xBody
+		_0xRawJsonCache[_0xCacheKey] = _0xBody
 		return true, _0xBody
 	end
 
-	local function _0xLoadFiles()
+	local function _0xRenderMapButtons(_0xMapList)
 		_0xFileEntries = {}
 		_0xNoMatchLbl.Visible = false
 
@@ -1104,10 +1169,8 @@ local function _0xStartMainMenu()
 			end
 		end
 
-		for _, _0xMapInfo in ipairs(_0xVipReleaseMaps) do
+		for _, _0xMapInfo in ipairs(_0xMapList) do
 			local _0xDisp = _0xMapInfo.label
-			local _0xFileName = _0xMapInfo.file
-
 			local _0xFB = Instance.new("TextButton")
 			_0xFB.Size = UDim2.new(1, 0, 0, 24)
 			_0xFB.BackgroundColor3 = Color3.fromRGB(38, 38, 50)
@@ -1137,7 +1200,7 @@ local function _0xStartMainMenu()
 				_0xStatusLbl.TextColor3 = Color3.fromRGB(0, 212, 255)
 
 				task.spawn(function()
-					local _0xOk, _0xContentOrErr = _0xFetchReleaseJson(_0xFileName)
+					local _0xOk, _0xContentOrErr = _0xFetchReleaseJson(_0xMapInfo)
 					if _0xOk then
 						_0xStatusLbl.Text = "Status: Memproses [" .. _0xDisp .. "]..."
 						task.wait()
@@ -1160,11 +1223,34 @@ local function _0xStartMainMenu()
 		_0xApplySearchFilter()
 	end
 
+	local function _0xLoadFiles(_0xShowFeedback)
+		if _0xIsRefreshingList then return end
+		_0xIsRefreshingList = true
+
+		if _0xShowFeedback then
+			_0xStatusLbl.Text = "Status: Mengambil daftar map dari GitHub..."
+			_0xStatusLbl.TextColor3 = Color3.fromRGB(0, 212, 255)
+		end
+
+		task.spawn(function()
+			local _0xMaps, _0xFromApi = _0xFetchReleaseAssetList()
+			_0xRenderMapButtons(_0xMaps)
+			if _0xShowFeedback then
+				if _0xFromApi then
+					_0xStatusLbl.Text = "Status: " .. tostring(#_0xMaps) .. " map otomatis dimuat dari rilis."
+					_0xStatusLbl.TextColor3 = Color3.fromRGB(112, 224, 0)
+				else
+					_0xStatusLbl.Text = "Status: Memakai daftar cadangan (" .. tostring(#_0xMaps) .. " map)."
+					_0xStatusLbl.TextColor3 = Color3.fromRGB(255, 183, 3)
+				end
+			end
+			_0xIsRefreshingList = false
+		end)
+	end
+
 	_0xBtnRefresh.MouseButton1Click:Connect(function()
 		if _0xEnforceTrialOrKick() then return end
-		_0xLoadFiles()
-		_0xStatusLbl.Text = "Status: Daftar map VIP diperbarui."
-		_0xStatusLbl.TextColor3 = Color3.fromRGB(112, 224, 0)
+		_0xLoadFiles(true)
 	end)
 
 	local function _0xStartReplay(_0xSrcData, _0xStartIdx)
@@ -1345,7 +1431,7 @@ local function _0xStartMainMenu()
 		_0xGui:Destroy()
 	end)
 
-	_0xLoadFiles()
+	_0xLoadFiles(false)
 end
 
 _0xShowKeyInputGate(_0xStartMainMenu)
