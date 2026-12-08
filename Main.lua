@@ -935,105 +935,50 @@ local function _0xStartMainMenu()
 		_0xCountdownAcc = _0xCountdownAcc + (_0xDT or 0)
 		if _0xCountdownAcc >= 1 then
 			_0xCountdownAcc = 0
-			if _0xEnforceTrialOrKick() then
-				return
-			end
+			if _0xEnforceTrialOrKick() then return end
 		end
-
-		local _0xHue = (tick() % 6) / 6
-		local _0xCol = Color3.fromHSV(_0xHue, 1, 1)
+		local _0xCol = Color3.fromHSV((tick() % 6) / 6, 1, 1)
 		_0xNeon.Color = _0xCol
 		_0xFloatStroke.Color = _0xCol
 	end)
 
 	local function _0xRefreshSpeedState()
-		if _0xIs1_2xActive then
-			_0xSpeedMult = 1.2
-		elseif _0xIs10xActive then
-			_0xSpeedMult = 10.0
-		else
-			_0xSpeedMult = 1.0
-		end
-
-		if _0xIs10xActive then
-			_0xBtn10x.Text = "10X\nON"
-			_0xBtn10x.BackgroundColor3 = Color3.fromRGB(114, 9, 183)
-		else
-			_0xBtn10x.Text = "10X\nOFF"
-			_0xBtn10x.BackgroundColor3 = Color3.fromRGB(55, 55, 72)
-		end
-
-		if _0xIs1_2xActive then
-			_0xBtn1_2x.Text = "1.2X\nON"
-			_0xBtn1_2x.BackgroundColor3 = Color3.fromRGB(239, 35, 60)
-		else
-			_0xBtn1_2x.Text = "1.2X\nOFF"
-			_0xBtn1_2x.BackgroundColor3 = Color3.fromRGB(55, 55, 72)
-		end
+		_0xSpeedMult = _0xIs1_2xActive and 1.2 or (_0xIs10xActive and 10.0 or 1.0)
+		_0xBtn10x.Text = _0xIs10xActive and "10X\nON" or "10X\nOFF"
+		_0xBtn10x.BackgroundColor3 = _0xIs10xActive and Color3.fromRGB(114, 9, 183) or Color3.fromRGB(55, 55, 72)
+		_0xBtn1_2x.Text = _0xIs1_2xActive and "1.2X\nON" or "1.2X\nOFF"
+		_0xBtn1_2x.BackgroundColor3 = _0xIs1_2xActive and Color3.fromRGB(239, 35, 60) or Color3.fromRGB(55, 55, 72)
 	end
 
-	local function _0xSet10xState(_0xEnabled)
-		_0xIs10xActive = _0xEnabled
-		if _0xIs10xActive then _0xIs1_2xActive = false end
-		_0xRefreshSpeedState()
-	end
-
-	local function _0xSet1_2xState(_0xEnabled)
-		_0xIs1_2xActive = _0xEnabled
-		if _0xIs1_2xActive then _0xIs10xActive = false end
-		_0xRefreshSpeedState()
-	end
-
-	_0xBtn10x.MouseButton1Click:Connect(function() _0xSet10xState(not _0xIs10xActive) end)
-	_0xBtn1_2x.MouseButton1Click:Connect(function() _0xSet1_2xState(not _0xIs1_2xActive) end)
+	_0xBtn10x.MouseButton1Click:Connect(function() _0xIs10xActive = not _0xIs10xActive; if _0xIs10xActive then _0xIs1_2xActive = false end; _0xRefreshSpeedState() end)
+	_0xBtn1_2x.MouseButton1Click:Connect(function() _0xIs1_2xActive = not _0xIs1_2xActive; if _0xIs1_2xActive then _0xIs10xActive = false end; _0xRefreshSpeedState() end)
 
 	_0xBtnLine.MouseButton1Click:Connect(function()
 		_0xSetRouteVisibility(not _0xShowRoute)
-		if _0xShowRoute then
-			_0xBtnLine.Text = "🌈 ROUTE LINE: [ON]"
-			_0xBtnLine.BackgroundColor3 = Color3.fromRGB(0, 150, 199)
-		else
-			_0xBtnLine.Text = "🌈 ROUTE LINE: [OFF]"
-			_0xBtnLine.BackgroundColor3 = Color3.fromRGB(60, 60, 75)
-		end
+		_0xBtnLine.Text = _0xShowRoute and "🌈 ROUTE LINE: [ON]" or "🌈 ROUTE LINE: [OFF]"
+		_0xBtnLine.BackgroundColor3 = _0xShowRoute and Color3.fromRGB(0, 150, 199) or Color3.fromRGB(60, 60, 75)
 	end)
 
 	_0xBtnCam.MouseButton1Click:Connect(function()
 		_0xCamFollowReplay = not _0xCamFollowReplay
-		if _0xCamFollowReplay then
-			_0xResetCamTracking(_0xComputeFlatCharForward())
-			_0xBtnCam.Text = "📷 CAM 180°: [ON]"
-			_0xBtnCam.BackgroundColor3 = Color3.fromRGB(38, 132, 255)
-			_0xStatusLbl.Text = "Status: Cam 180° Aktif"
-			_0xStatusLbl.TextColor3 = Color3.fromRGB(38, 132, 255)
-		else
-			_0xBtnCam.Text = "📷 CAM 180°: [OFF]"
-			_0xBtnCam.BackgroundColor3 = Color3.fromRGB(60, 60, 75)
-			_0xStatusLbl.Text = "Status: Cam 180° Dimatikan"
-			_0xStatusLbl.TextColor3 = Color3.fromRGB(180, 180, 180)
-		end
+		if _0xCamFollowReplay then _0xResetCamTracking(_0xComputeFlatCharForward()) end
+		_0xBtnCam.Text = _0xCamFollowReplay and "📷 CAM 180°: [ON]" or "📷 CAM 180°: [OFF]"
+		_0xBtnCam.BackgroundColor3 = _0xCamFollowReplay and Color3.fromRGB(38, 132, 255) or Color3.fromRGB(60, 60, 75)
+		_0xStatusLbl.Text = _0xCamFollowReplay and "Status: Cam 180° Aktif" or "Status: Cam 180° Dimatikan"
+		_0xStatusLbl.TextColor3 = _0xCamFollowReplay and Color3.fromRGB(38, 132, 255) or Color3.fromRGB(180, 180, 180)
 	end)
 
-	local function _0xSetupChar(_0xNC)
+	_0xPlayer.CharacterAdded:Connect(function(_0xNC)
 		_0xChar = _0xNC
 		_0xRoot = _0xChar:WaitForChild("HumanoidRootPart")
 		_0xHumanoid = _0xChar:WaitForChild("Humanoid")
 		_0xHumanoid.Died:Connect(function()
-			_0xIsPlaying = false
-			_0xIsPaused = false
-			_0xCamAnchorYaw = nil
-			_0xSmoothCamYaw = nil
-			_0xBtnPause.Text = "⏸\nPAUSE"
-			_0xBtnPause.BackgroundColor3 = Color3.fromRGB(255, 183, 3)
-			_0xBtnPause.TextColor3 = Color3.fromRGB(20, 20, 25)
-			_0xIsFixRunActive = false
-			_0xLockedMoveDir = nil
-			_0xBtnFixRun.Text = "🏃 FIX RUN: [OFF]"
-			_0xBtnFixRun.BackgroundColor3 = Color3.fromRGB(60, 60, 75)
+			_0xIsPlaying = false; _0xIsPaused = false; _0xCamAnchorYaw = nil; _0xSmoothCamYaw = nil
+			_0xBtnPause.Text = "⏸\nPAUSE"; _0xBtnPause.BackgroundColor3 = Color3.fromRGB(255, 183, 3); _0xBtnPause.TextColor3 = Color3.fromRGB(20, 20, 25)
+			_0xIsFixRunActive = false; _0xLockedMoveDir = nil
+			_0xBtnFixRun.Text = "🏃 FIX RUN: [OFF]"; _0xBtnFixRun.BackgroundColor3 = Color3.fromRGB(60, 60, 75)
 		end)
-	end
-
-	_0xPlayer.CharacterAdded:Connect(_0xSetupChar)
+	end)
 
 	local function _0xSafeState(_0xVal)
 		if type(_0xVal) == "number" then
@@ -1047,25 +992,15 @@ local function _0xStartMainMenu()
 		local _0xSucc, _0xRaw = pcall(function() return _0xHttpService:JSONDecode(_0xStr) end)
 		if _0xSucc and type(_0xRaw) == "table" then
 			local _0xParsed = {}
-			local _0xSlot = _0xRaw
-			if _0xRaw[1] and _0xRaw[1][1] and type(_0xRaw[1][1]) == "table" then
-				_0xSlot = _0xRaw[1]
-			end
+			local _0xSlot = (_0xRaw[1] and _0xRaw[1][1] and type(_0xRaw[1][1]) == "table") and _0xRaw[1] or _0xRaw
 			for _, _0xItem in ipairs(_0xSlot) do
 				if type(_0xItem) == "table" and type(_0xItem.Position) == "table" and #_0xItem.Position >= 3 then
 					local _0xPos = Vector3.new(_0xItem.Position[1], _0xItem.Position[2], _0xItem.Position[3])
 					local _0xVel = (type(_0xItem.RawVelocity) == "table" and #_0xItem.RawVelocity >= 3)
-						and Vector3.new(_0xItem.RawVelocity[1], _0xItem.RawVelocity[2], _0xItem.RawVelocity[3])
-						or Vector3.zero
+						and Vector3.new(_0xItem.RawVelocity[1], _0xItem.RawVelocity[2], _0xItem.RawVelocity[3]) or Vector3.zero
 					local _0xCF = (type(_0xItem.CFrame) == "table" and #_0xItem.CFrame >= 12)
-						and CFrame.new(table.unpack(_0xItem.CFrame))
-						or CFrame.new(_0xPos)
-					table.insert(_0xParsed, {
-						CFrame = _0xCF,
-						Position = _0xPos,
-						RawVelocity = _0xVel,
-						CurrentState = _0xSafeState(_0xItem.CurrentState)
-					})
+						and CFrame.new(table.unpack(_0xItem.CFrame)) or CFrame.new(_0xPos)
+					table.insert(_0xParsed, { CFrame = _0xCF, Position = _0xPos, RawVelocity = _0xVel, CurrentState = _0xSafeState(_0xItem.CurrentState) })
 				end
 			end
 			if #_0xParsed > 0 then
@@ -1077,98 +1012,60 @@ local function _0xStartMainMenu()
 		return false
 	end
 
-	local function _0xEncodeSpaces(_0xStr)
-		return (_0xStr:gsub(" ", "%%20"))
-	end
+	local function _0xEncodeSpaces(_0xStr) return (_0xStr:gsub(" ", "%%20")) end
 
 	local function _0xFormatLabelFromFile(_0xFileName)
-		local _0xBase = _0xFileName:gsub("%.json$", "")
-		_0xBase = _0xBase:gsub("[._-]+", " "):gsub("^%s*(.-)%s*$", "%1")
-		local _0xFormatted = _0xBase:gsub("(%a)([%w']*)", function(_0xFirst, _0xRest)
-			return string.upper(_0xFirst) .. string.lower(_0xRest)
-		end)
+		local _0xBase = _0xFileName:gsub("%.json$", ""):gsub("[._-]+", " "):gsub("^%s*(.-)%s*$", "%1")
+		local _0xFormatted = _0xBase:gsub("(%a)([%w']*)", function(_0xF, _0xR) return string.upper(_0xF) .. string.lower(_0xR) end)
 		return (_0xFormatted ~= "" and _0xFormatted) or _0xFileName
 	end
 
 	local function _0xFetchReleaseAssetList()
-		local _0xOk, _0xRawApi = pcall(function()
-			return game:HttpGet(_0xReleaseApiUrl)
-		end)
-
+		local _0xOk, _0xRawApi = pcall(function() return game:HttpGet(_0xReleaseApiUrl) end)
 		if _0xOk and type(_0xRawApi) == "string" and #_0xRawApi > 0 then
 			_0xRawApi = _0xRawApi:gsub("^\239\187\191", "")
-			local _0xDecOk, _0xDecoded = pcall(function()
-				return _0xHttpService:JSONDecode(_0xRawApi)
-			end)
-
+			local _0xDecOk, _0xDecoded = pcall(function() return _0xHttpService:JSONDecode(_0xRawApi) end)
 			if _0xDecOk and type(_0xDecoded) == "table" and type(_0xDecoded.assets) == "table" then
 				local _0xFound = {}
 				for _, _0xAsset in ipairs(_0xDecoded.assets) do
-					if type(_0xAsset) == "table" and type(_0xAsset.name) == "string" then
-						if _0xAsset.name:match("%.json$") then
-							local _0xDownloadUrl = (type(_0xAsset.browser_download_url) == "string" and _0xAsset.browser_download_url ~= "")
-								and _0xAsset.browser_download_url
-								or (_0xReleaseBaseUrl .. _0xEncodeSpaces(_0xAsset.name))
-							table.insert(_0xFound, {
-								label = _0xFormatLabelFromFile(_0xAsset.name),
-								file = _0xAsset.name,
-								url = _0xDownloadUrl,
-							})
-						end
+					if type(_0xAsset) == "table" and type(_0xAsset.name) == "string" and _0xAsset.name:match("%.json$") then
+						local _0xUrl = (type(_0xAsset.browser_download_url) == "string" and _0xAsset.browser_download_url ~= "")
+							and _0xAsset.browser_download_url or (_0xReleaseBaseUrl .. _0xEncodeSpaces(_0xAsset.name))
+						table.insert(_0xFound, { label = _0xFormatLabelFromFile(_0xAsset.name), file = _0xAsset.name, url = _0xUrl })
 					end
 				end
-
-				table.sort(_0xFound, function(_0xA, _0xB)
-					return string.lower(_0xA.label) < string.lower(_0xB.label)
-				end)
-
-				if #_0xFound > 0 then
-					return _0xFound, true
-				end
+				table.sort(_0xFound, function(_0xA, _0xB) return string.lower(_0xA.label) < string.lower(_0xB.label) end)
+				if #_0xFound > 0 then return _0xFound, true end
 			end
 		end
-
 		local _0xFallbackCopy = {}
 		for _, _0xItem in ipairs(_0xFallbackMaps) do
-			table.insert(_0xFallbackCopy, {
-				label = _0xItem.label,
-				file = _0xItem.file,
-				url = _0xReleaseBaseUrl .. _0xEncodeSpaces(_0xItem.file),
-			})
+			table.insert(_0xFallbackCopy, { label = _0xItem.label, file = _0xItem.file, url = _0xReleaseBaseUrl .. _0xEncodeSpaces(_0xItem.file) })
 		end
 		return _0xFallbackCopy, false
 	end
 
 	local function _0xFetchReleaseJson(_0xMapInfo)
-		local _0xCacheKey = _0xMapInfo.file
-		if _0xRawJsonCache[_0xCacheKey] then
-			return true, _0xRawJsonCache[_0xCacheKey]
-		end
-
-		local _0xUrl = _0xMapInfo.url or (_0xReleaseBaseUrl .. _0xEncodeSpaces(_0xMapInfo.file))
-		local _0xOk, _0xBody = pcall(function()
-			return game:HttpGet(_0xUrl)
-		end)
-
+		local _0xKey = _0xMapInfo.file
+		if _0xRawJsonCache[_0xKey] then return true, _0xRawJsonCache[_0xKey] end
+		local _0xUrl = _0xMapInfo.url or (_0xReleaseBaseUrl .. _0xEncodeSpaces(_0xKey))
+		local _0xOk, _0xBody = pcall(function() return game:HttpGet(_0xUrl) end)
 		if not _0xOk or type(_0xBody) ~= "string" or #_0xBody == 0 then
 			return false, "Gagal ambil JSON (" .. tostring(_0xBody) .. ")"
 		end
-
 		_0xBody = _0xBody:gsub("^\239\187\191", "")
-		_0xRawJsonCache[_0xCacheKey] = _0xBody
+		_0xRawJsonCache[_0xKey] = _0xBody
 		return true, _0xBody
 	end
 
 	local function _0xRenderMapButtons(_0xMapList)
 		_0xFileEntries = {}
 		_0xNoMatchLbl.Visible = false
-
 		for _, _0xChild in ipairs(_0xFileList:GetChildren()) do
 			if _0xChild:IsA("TextButton") or (_0xChild:IsA("TextLabel") and _0xChild ~= _0xNoMatchLbl) then
 				_0xChild:Destroy()
 			end
 		end
-
 		for _, _0xMapInfo in ipairs(_0xMapList) do
 			local _0xDisp = _0xMapInfo.label
 			local _0xFB = Instance.new("TextButton")
@@ -1181,24 +1078,13 @@ local function _0xStartMainMenu()
 			_0xFB.TextXAlignment = Enum.TextXAlignment.Left
 			_0xFB.Parent = _0xFileList
 			Instance.new("UICorner", _0xFB).CornerRadius = UDim.new(0, 4)
-
-			table.insert(_0xFileEntries, {
-				name = _0xDisp,
-				button = _0xFB,
-			})
+			table.insert(_0xFileEntries, { name = _0xDisp, button = _0xFB })
 
 			_0xFB.MouseButton1Click:Connect(function()
-				if _0xEnforceTrialOrKick() then return end
-				if _0xIsFetchingMap then
-					_0xStatusLbl.Text = "Status: Tunggu proses load map selesai..."
-					_0xStatusLbl.TextColor3 = Color3.fromRGB(255, 183, 3)
-					return
-				end
-
+				if _0xEnforceTrialOrKick() or _0xIsFetchingMap then return end
 				_0xIsFetchingMap = true
 				_0xStatusLbl.Text = "Status: Mengunduh [" .. _0xDisp .. "]..."
 				_0xStatusLbl.TextColor3 = Color3.fromRGB(0, 212, 255)
-
 				task.spawn(function()
 					local _0xOk, _0xContentOrErr = _0xFetchReleaseJson(_0xMapInfo)
 					if _0xOk then
@@ -1219,50 +1105,38 @@ local function _0xStartMainMenu()
 				end)
 			end)
 		end
-
 		_0xApplySearchFilter()
 	end
 
 	local function _0xLoadFiles(_0xShowFeedback)
 		if _0xIsRefreshingList then return end
 		_0xIsRefreshingList = true
-
 		if _0xShowFeedback then
 			_0xStatusLbl.Text = "Status: Mengambil daftar map dari GitHub..."
 			_0xStatusLbl.TextColor3 = Color3.fromRGB(0, 212, 255)
 		end
-
 		task.spawn(function()
 			local _0xMaps, _0xFromApi = _0xFetchReleaseAssetList()
 			_0xRenderMapButtons(_0xMaps)
 			if _0xShowFeedback then
-				if _0xFromApi then
-					_0xStatusLbl.Text = "Status: " .. tostring(#_0xMaps) .. " map otomatis dimuat dari rilis."
-					_0xStatusLbl.TextColor3 = Color3.fromRGB(112, 224, 0)
-				else
-					_0xStatusLbl.Text = "Status: Memakai daftar cadangan (" .. tostring(#_0xMaps) .. " map)."
-					_0xStatusLbl.TextColor3 = Color3.fromRGB(255, 183, 3)
-				end
+				_0xStatusLbl.Text = _0xFromApi and ("Status: " .. tostring(#_0xMaps) .. " map otomatis dimuat dari rilis.") or ("Status: Memakai daftar cadangan (" .. tostring(#_0xMaps) .. " map).")
+				_0xStatusLbl.TextColor3 = _0xFromApi and Color3.fromRGB(112, 224, 0) or Color3.fromRGB(255, 183, 3)
 			end
 			_0xIsRefreshingList = false
 		end)
 	end
 
 	_0xBtnRefresh.MouseButton1Click:Connect(function()
-		if _0xEnforceTrialOrKick() then return end
-		_0xLoadFiles(true)
+		if not _0xEnforceTrialOrKick() then _0xLoadFiles(true) end
 	end)
 
 	local function _0xStartReplay(_0xSrcData, _0xStartIdx)
 		if _0xEnforceTrialOrKick() then return end
 		_0xReplaySrc = _0xSrcData
 		_0xReplayIdx = _0xStartIdx or 1
-		_0xIsPlaying = true
-		_0xIsPaused = false
+		_0xIsPlaying = true; _0xIsPaused = false
 		_0xResetCamTracking(_0xReplaySrc[_0xReplayIdx] and _0xReplaySrc[_0xReplayIdx].CFrame.LookVector or nil)
-		_0xBtnPause.Text = "⏸\nPAUSE"
-		_0xBtnPause.BackgroundColor3 = Color3.fromRGB(255, 183, 3)
-		_0xBtnPause.TextColor3 = Color3.fromRGB(20, 20, 25)
+		_0xBtnPause.Text = "⏸\nPAUSE"; _0xBtnPause.BackgroundColor3 = Color3.fromRGB(255, 183, 3); _0xBtnPause.TextColor3 = Color3.fromRGB(20, 20, 25)
 
 		task.spawn(function()
 			local _0xTargetFPS = 60
@@ -1278,15 +1152,10 @@ local function _0xStartMainMenu()
 							local _0xData = _0xReplaySrc[_0xReplayIdx]
 							if not _0xRoot or not _0xHumanoid then break end
 							local _0xRawH = Vector3.new(_0xData.RawVelocity.X, 0, _0xData.RawVelocity.Z)
-							local _0xStableH = Vector3.zero
-							if _0xRawH.Magnitude > 0.1 then
-								_0xStableH = _0xRawH.Unit * (_0xAvgSpeed * _0xSpeedMult)
-							end
+							local _0xStableH = (_0xRawH.Magnitude > 0.1) and (_0xRawH.Unit * (_0xAvgSpeed * _0xSpeedMult)) or Vector3.zero
 							_0xRoot.AssemblyLinearVelocity = Vector3.new(_0xStableH.X, _0xData.RawVelocity.Y * _0xSpeedMult, _0xStableH.Z)
 							_0xRoot.CFrame = _0xRoot.CFrame:Lerp(_0xData.CFrame, 0.45)
-							if _0xData.CurrentState == Enum.HumanoidStateType.Jumping
-								or _0xData.CurrentState == Enum.HumanoidStateType.Freefall
-								or _0xData.CurrentState == Enum.HumanoidStateType.Running then
+							if _0xData.CurrentState == Enum.HumanoidStateType.Jumping or _0xData.CurrentState == Enum.HumanoidStateType.Freefall or _0xData.CurrentState == Enum.HumanoidStateType.Running then
 								_0xHumanoid:ChangeState(_0xData.CurrentState)
 							end
 							_0xReplayIdx = _0xReplayIdx + 1
@@ -1295,16 +1164,11 @@ local function _0xStartMainMenu()
 				end
 				if not _0xIsPlaying or _0xTrialExpired then break end
 				if _0xIsLoopActive and #_0xReplaySrc > 0 then
-					_0xReplayIdx = 1
-					_0xAccTime = 0
+					_0xReplayIdx = 1; _0xAccTime = 0
 					_0xResetCamTracking(_0xReplaySrc[1] and _0xReplaySrc[1].CFrame.LookVector or nil)
-					if _0xRoot then
-						_0xRoot.AssemblyLinearVelocity = Vector3.zero
-						_0xRoot.CFrame = _0xReplaySrc[1].CFrame
-					end
+					if _0xRoot then _0xRoot.AssemblyLinearVelocity = Vector3.zero; _0xRoot.CFrame = _0xReplaySrc[1].CFrame end
 					if _0xHumanoid then _0xHumanoid:ChangeState(Enum.HumanoidStateType.Running) end
-					_0xStatusLbl.Text = "Status: Auto Loop Mengulang ke Awal..."
-					_0xStatusLbl.TextColor3 = Color3.fromRGB(6, 214, 160)
+					_0xStatusLbl.Text = "Status: Auto Loop Mengulang ke Awal..."; _0xStatusLbl.TextColor3 = Color3.fromRGB(6, 214, 160)
 					task.wait(0.05)
 				else
 					break
@@ -1312,14 +1176,9 @@ local function _0xStartMainMenu()
 			end
 			if not _0xIsPaused and not _0xTrialExpired then
 				if _0xHumanoid then _0xHumanoid:ChangeState(Enum.HumanoidStateType.Running) end
-				_0xIsPlaying = false
-				_0xCamAnchorYaw = nil
-				_0xSmoothCamYaw = nil
-				_0xBtnPause.Text = "⏸\nPAUSE"
-				_0xBtnPause.BackgroundColor3 = Color3.fromRGB(255, 183, 3)
-				_0xBtnPause.TextColor3 = Color3.fromRGB(20, 20, 25)
-				_0xStatusLbl.Text = "Status: Replay Selesai"
-				_0xStatusLbl.TextColor3 = Color3.fromRGB(180, 180, 180)
+				_0xIsPlaying = false; _0xCamAnchorYaw = nil; _0xSmoothCamYaw = nil
+				_0xBtnPause.Text = "⏸\nPAUSE"; _0xBtnPause.BackgroundColor3 = Color3.fromRGB(255, 183, 3); _0xBtnPause.TextColor3 = Color3.fromRGB(20, 20, 25)
+				_0xStatusLbl.Text = "Status: Replay Selesai"; _0xStatusLbl.TextColor3 = Color3.fromRGB(180, 180, 180)
 			end
 		end)
 	end
@@ -1327,8 +1186,7 @@ local function _0xStartMainMenu()
 	_0xBtnPlay.MouseButton1Click:Connect(function()
 		if _0xEnforceTrialOrKick() then return end
 		if #_0xRecordedData == 0 then
-			_0xStatusLbl.Text = "Status: Pilih map terlebih dahulu!"
-			_0xStatusLbl.TextColor3 = Color3.fromRGB(255, 75, 75)
+			_0xStatusLbl.Text = "Status: Pilih map terlebih dahulu!"; _0xStatusLbl.TextColor3 = Color3.fromRGB(255, 75, 75)
 			return
 		end
 		if _0xIsPlaying then _0xIsPlaying = false; task.wait(0.1) end
@@ -1341,21 +1199,14 @@ local function _0xStartMainMenu()
 	end)
 
 	_0xBtnPause.MouseButton1Click:Connect(function()
-		if _0xEnforceTrialOrKick() then return end
-		if not _0xIsPlaying or #_0xReplaySrc == 0 then return end
+		if _0xEnforceTrialOrKick() or not _0xIsPlaying or #_0xReplaySrc == 0 then return end
 		_0xIsPaused = not _0xIsPaused
 		if _0xIsPaused then
-			_0xBtnPause.Text = "▶\nPLAY"
-			_0xBtnPause.BackgroundColor3 = Color3.fromRGB(6, 214, 160)
-			_0xBtnPause.TextColor3 = Color3.fromRGB(15, 15, 20)
-			_0xStatusLbl.Text = "Status: Replay Di-Pause"
-			_0xStatusLbl.TextColor3 = Color3.fromRGB(255, 183, 3)
+			_0xBtnPause.Text = "▶\nPLAY"; _0xBtnPause.BackgroundColor3 = Color3.fromRGB(6, 214, 160); _0xBtnPause.TextColor3 = Color3.fromRGB(15, 15, 20)
+			_0xStatusLbl.Text = "Status: Replay Di-Pause"; _0xStatusLbl.TextColor3 = Color3.fromRGB(255, 183, 3)
 		else
-			_0xBtnPause.Text = "⏸\nPAUSE"
-			_0xBtnPause.BackgroundColor3 = Color3.fromRGB(255, 183, 3)
-			_0xBtnPause.TextColor3 = Color3.fromRGB(20, 20, 25)
-			_0xStatusLbl.Text = "Status: Memutar Replay..."
-			_0xStatusLbl.TextColor3 = Color3.fromRGB(6, 214, 160)
+			_0xBtnPause.Text = "⏸\nPAUSE"; _0xBtnPause.BackgroundColor3 = Color3.fromRGB(255, 183, 3); _0xBtnPause.TextColor3 = Color3.fromRGB(20, 20, 25)
+			_0xStatusLbl.Text = "Status: Memutar Replay..."; _0xStatusLbl.TextColor3 = Color3.fromRGB(6, 214, 160)
 			_0xReplayIdx = _0xFindNearest(_0xReplaySrc)
 			_0xResetCamTracking(_0xReplaySrc[_0xReplayIdx] and _0xReplaySrc[_0xReplayIdx].CFrame.LookVector or nil)
 		end
@@ -1363,17 +1214,10 @@ local function _0xStartMainMenu()
 
 	_0xBtnLoop.MouseButton1Click:Connect(function()
 		_0xIsLoopActive = not _0xIsLoopActive
-		if _0xIsLoopActive then
-			_0xBtnLoop.Text = "🔁 AUTO LOOP: [ON]"
-			_0xBtnLoop.BackgroundColor3 = Color3.fromRGB(114, 9, 183)
-			_0xStatusLbl.Text = "Status: Auto Loop Aktif"
-			_0xStatusLbl.TextColor3 = Color3.fromRGB(114, 9, 183)
-		else
-			_0xBtnLoop.Text = "🔁 AUTO LOOP: [OFF]"
-			_0xBtnLoop.BackgroundColor3 = Color3.fromRGB(60, 60, 75)
-			_0xStatusLbl.Text = "Status: Auto Loop Dimatikan"
-			_0xStatusLbl.TextColor3 = Color3.fromRGB(180, 180, 180)
-		end
+		_0xBtnLoop.Text = _0xIsLoopActive and "🔁 AUTO LOOP: [ON]" or "🔁 AUTO LOOP: [OFF]"
+		_0xBtnLoop.BackgroundColor3 = _0xIsLoopActive and Color3.fromRGB(114, 9, 183) or Color3.fromRGB(60, 60, 75)
+		_0xStatusLbl.Text = _0xIsLoopActive and "Status: Auto Loop Aktif" or "Status: Auto Loop Dimatikan"
+		_0xStatusLbl.TextColor3 = _0xIsLoopActive and Color3.fromRGB(114, 9, 183) or Color3.fromRGB(180, 180, 180)
 	end)
 
 	_0xBtnFixRun.MouseButton1Click:Connect(function()
@@ -1381,21 +1225,14 @@ local function _0xStartMainMenu()
 		_0xIsFixRunActive = not _0xIsFixRunActive
 		if _0xIsFixRunActive then
 			_0xLockedMoveDir = _0xComputeFlatCharForward()
-			_0xBtnFixRun.Text = "🏃 FIX RUN: [ON]"
-			_0xBtnFixRun.BackgroundColor3 = Color3.fromRGB(46, 196, 182)
-			_0xStatusLbl.Text = "Status: Fix Run Aktif (Arah Karakter)"
-			_0xStatusLbl.TextColor3 = Color3.fromRGB(46, 196, 182)
+			_0xBtnFixRun.Text = "🏃 FIX RUN: [ON]"; _0xBtnFixRun.BackgroundColor3 = Color3.fromRGB(46, 196, 182)
+			_0xStatusLbl.Text = "Status: Fix Run Aktif (Arah Karakter)"; _0xStatusLbl.TextColor3 = Color3.fromRGB(46, 196, 182)
 			if _0xHumanoid then _0xHumanoid.WalkSpeed = 22 end
 		else
 			_0xLockedMoveDir = nil
-			_0xBtnFixRun.Text = "🏃 FIX RUN: [OFF]"
-			_0xBtnFixRun.BackgroundColor3 = Color3.fromRGB(60, 60, 75)
-			_0xStatusLbl.Text = "Status: Fix Run Dimatikan"
-			_0xStatusLbl.TextColor3 = Color3.fromRGB(180, 180, 180)
-			if _0xHumanoid then
-				_0xHumanoid.WalkSpeed = 16
-				_0xHumanoid:Move(Vector3.zero, false)
-			end
+			_0xBtnFixRun.Text = "🏃 FIX RUN: [OFF]"; _0xBtnFixRun.BackgroundColor3 = Color3.fromRGB(60, 60, 75)
+			_0xStatusLbl.Text = "Status: Fix Run Dimatikan"; _0xStatusLbl.TextColor3 = Color3.fromRGB(180, 180, 180)
+			if _0xHumanoid then _0xHumanoid.WalkSpeed = 16; _0xHumanoid:Move(Vector3.zero, false) end
 		end
 	end)
 
@@ -1403,28 +1240,17 @@ local function _0xStartMainMenu()
 		if _0xTrialExpired then return end
 		if _0xIsPlaying and not _0xIsPaused and #_0xReplaySrc > 0 then
 			local _0xIdx = math.clamp(_0xReplayIdx, 1, #_0xReplaySrc)
-			local _0xCurrFrame = _0xReplaySrc[_0xIdx]
-			local _0xNextFrame = _0xReplaySrc[math.min(_0xIdx + 3, #_0xReplaySrc)]
-			_0xAlignCameraNaturally(_0xCurrFrame, _0xNextFrame, _0xRenderDT)
+			_0xAlignCameraNaturally(_0xReplaySrc[_0xIdx], _0xReplaySrc[math.min(_0xIdx + 3, #_0xReplaySrc)], _0xRenderDT)
 		end
 		if _0xIsFixRunActive and _0xHumanoid and _0xRoot and _0xHumanoid.Health > 0 then
-			if not _0xLockedMoveDir or _0xLockedMoveDir.Magnitude < 1e-4 then
-				_0xLockedMoveDir = _0xComputeFlatCharForward()
-			end
+			if not _0xLockedMoveDir or _0xLockedMoveDir.Magnitude < 1e-4 then _0xLockedMoveDir = _0xComputeFlatCharForward() end
 			_0xHumanoid:Move(_0xLockedMoveDir, false)
 		end
 	end)
 
 	_0xBtnClose.MouseButton1Click:Connect(function()
-		_0xIsPlaying = false
-		_0xIsFixRunActive = false
-		_0xLockedMoveDir = nil
-		_0xCamAnchorYaw = nil
-		_0xSmoothCamYaw = nil
-		if _0xHumanoid then
-			_0xHumanoid.WalkSpeed = 16
-			_0xHumanoid:Move(Vector3.zero, false)
-		end
+		_0xIsPlaying = false; _0xIsFixRunActive = false; _0xLockedMoveDir = nil; _0xCamAnchorYaw = nil; _0xSmoothCamYaw = nil
+		if _0xHumanoid then _0xHumanoid.WalkSpeed = 16; _0xHumanoid:Move(Vector3.zero, false) end
 		_0xClearVisualRoute()
 		if _0xHeartbeatConn then _0xHeartbeatConn:Disconnect() end
 		if _0xRenderConn then _0xRenderConn:Disconnect() end
