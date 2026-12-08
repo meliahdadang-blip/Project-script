@@ -10,11 +10,9 @@ if not _0xPlayer then
 end
 
 local SCRIPT_TIER = "VIP"
-local ONE_DAY_SECONDS = 86400
 local WIB_OFFSET_SECONDS = 7 * 3600
 local BIND_STORE_FILE = "MotionCoreHDRX_" .. SCRIPT_TIER .. "_KeyBind.json"
 
--- Harus sama persis dengan TIER_SECRETS["VIP"] di Key Generator
 local VIP_TIER_SPEC = {
 	id = "VIP",
 	prefix = "HDRX-V",
@@ -22,9 +20,6 @@ local VIP_TIER_SPEC = {
 	secret = "HDRX_SECRET_VIP_7741_Z",
 }
 
-------------------------------------------------------------------------
--- 0. WAKTU, EXACT KEY MATCH VIP, AUTO-BIND USERID PERTAMA & VALIDASI
-------------------------------------------------------------------------
 local function _0xParseHttpDateToEpoch(_0xDateHeader)
 	if type(_0xDateHeader) ~= "string" then return nil end
 	local _0xMonths = {
@@ -137,7 +132,6 @@ local function _0xParseAndVerifyExactVipKey(_0xRawInput)
 		return nil, "Key VIP tidak boleh kosong."
 	end
 
-	-- Format: PREFIX-TIERCODE-UID-DUR-NONCE-SIG-EXP<UNIX>
 	local _0xP1, _0xP2, _0xTierCode, _0xUidPart, _0xDurLabel, _0xNonce, _0xSig, _0xExpStr =
 		_0xCleaned:match("^([A-Z0-9]+)%-([A-Z0-9]+)%-([A-Z0-9]+)%-([A-Z0-9]+)%-([A-Z0-9]+)%-([A-Z0-9]+)%-([A-Z0-9]+)%-EXP(%d+)$")
 
@@ -193,7 +187,6 @@ local function _0xParseAndVerifyExactVipKey(_0xRawInput)
 end
 
 local _0xSessionBinds = {}
-local _0xSessionKeyExpiry = {}
 local _0xActiveBoundUid = nil
 
 local function _0xLoadBindTable()
@@ -228,7 +221,6 @@ local function _0xKickPlayer(_0xMessage)
 	end)
 end
 
--- Mengembalikan: (isValid, expiresAt, boundUid, reasonText)
 local function _0xActivateAndValidateKey(_0xRawInput)
 	local _0xParsed, _0xErr = _0xParseAndVerifyExactVipKey(_0xRawInput)
 	if not _0xParsed then
@@ -279,9 +271,6 @@ local function _0xActivateAndValidateKey(_0xRawInput)
 	return true, _0xExpiresAt, _0xBoundUid, "[VIP] Aktif untuk @" .. _0xPlayer.Name .. " (" .. tostring(_0xCurrentUid) .. ") | Sisa: " .. _0xFormatHMS(_0xRemaining)
 end
 
-------------------------------------------------------------------------
--- 1. MENU INPUT KEY VIP (EXACT MATCH + AUTO-BIND USERID PERTAMA)
-------------------------------------------------------------------------
 local _0xActiveExpiresAt = nil
 local _0xTrialExpired = false
 
@@ -374,9 +363,6 @@ local function _0xShowKeyInputGate(_0xOnSuccess)
 	end)
 end
 
-------------------------------------------------------------------------
--- 2. MENU UTAMA VIP (DENGAN TOMBOL CEK WAKTU & UID + COUNTDOWN TRIAL)
-------------------------------------------------------------------------
 local function _0xStartMainMenu()
 	local _0xChar = _0xPlayer.Character or _0xPlayer.CharacterAdded:Wait()
 	local _0xRoot = _0xChar:WaitForChild("HumanoidRootPart")
@@ -388,14 +374,12 @@ local function _0xStartMainMenu()
 		pcall(makefolder, _0xFolderName)
 	end
 
-	-- Sumber aset map VIP dari GitHub Releases (tag V1.0-peta pada repo Skrip proyek)
+	-- Terhubung ke maps_vip.json di cabang 'utama' & file JSON di release tag 'V1.0-peta'
 	local _0xReleaseTag = "V1.0-peta"
-	local _0xReleaseApiUrl = "https://api.github.com/repos/meliahdadang-blip/Skrip%20proyek/releases/tags/" .. _0xReleaseTag
+	local _0xIndexRawUrl = "https://raw.githubusercontent.com/meliahdadang-blip/Skrip%20proyek/utama/maps_vip.json"
 	local _0xReleaseBaseUrl = "https://github.com/meliahdadang-blip/Skrip%20proyek/releases/download/" .. _0xReleaseTag .. "/"
 
-	-- Cadangan jika API GitHub sedang terkena limit
 	local _0xFallbackMaps = {
-		{ label = "Zoreni Obstacle", file = "ZORENI.OBSTACLE.json" },
 		{ label = "Abysalv2", file = "abysalv2.json" },
 		{ label = "Amarta", file = "amarta.json" },
 		{ label = "Archadium", file = "archadium.json" },
@@ -406,6 +390,7 @@ local function _0xStartMainMenu()
 		{ label = "Astronex", file = "astronex.json" },
 		{ label = "Atreus", file = "atreus.json" },
 		{ label = "Bloodblue", file = "bloodblue.json" },
+		{ label = "Zoreni Obstacle", file = "ZORENI.OBSTACLE.json" },
 	}
 
 	local _0xRawJsonCache = {}
@@ -428,12 +413,11 @@ local function _0xStartMainMenu()
 	local _0xIsFixRunActive = false
 	local _0xLockedMoveDir = nil
 
-	-- Pengaturan kamera: bisa ON/OFF & dibatasi maksimal +-180 derajat agar tidak pusing
 	local _0xCamFollowReplay = true
 	local _0xCamAnchorYaw = nil
 	local _0xSmoothCamYaw = nil
 	local _0xSmoothCamPitch = -0.12
-	local MAX_CAM_TURN_RAD = math.pi -- +-180 derajat
+	local MAX_CAM_TURN_RAD = math.pi
 
 	local function _0xWrapAngleRad(_0xAngle)
 		return math.atan2(math.sin(_0xAngle), math.cos(_0xAngle))
@@ -484,14 +468,9 @@ local function _0xStartMainMenu()
 		end
 
 		local _0xRawYaw = math.atan2(-_0xDesiredDir.X, -_0xDesiredDir.Z)
-		if not _0xCamAnchorYaw then
-			_0xCamAnchorYaw = _0xRawYaw
-		end
-		if not _0xSmoothCamYaw then
-			_0xSmoothCamYaw = _0xRawYaw
-		end
+		if not _0xCamAnchorYaw then _0xCamAnchorYaw = _0xRawYaw end
+		if not _0xSmoothCamYaw then _0xSmoothCamYaw = _0xRawYaw end
 
-		-- Batasi putaran kamera maksimal +-180 derajat dari arah jangkar awal agar tidak muter 360° berlebihan
 		local _0xRelToAnchor = _0xWrapAngleRad(_0xRawYaw - _0xCamAnchorYaw)
 		local _0xClampedRel = math.clamp(_0xRelToAnchor, -MAX_CAM_TURN_RAD, MAX_CAM_TURN_RAD)
 		local _0xTargetYaw = _0xWrapAngleRad(_0xCamAnchorYaw + _0xClampedRel)
@@ -589,11 +568,7 @@ local function _0xStartMainMenu()
 			_0xCurr.VisualPart = _0xDrawRouteSegment(_0xCurr.Position, _0xNext.Position, _0xI)
 		end
 
-		if _0xCount > 0 then
-			_0xAvgSpeed = _0xTotalSpeed / _0xCount
-		else
-			_0xAvgSpeed = 16
-		end
+		_0xAvgSpeed = (_0xCount > 0) and (_0xTotalSpeed / _0xCount) or 16
 	end
 
 	local function _0xFindNearest(_0xSrc)
@@ -660,10 +635,7 @@ local function _0xStartMainMenu()
 	_0xMain.Active = true
 	_0xMain.Draggable = true
 	_0xMain.Parent = _0xGui
-
-	local _0xMainCorner = Instance.new("UICorner")
-	_0xMainCorner.CornerRadius = UDim.new(0, 10)
-	_0xMainCorner.Parent = _0xMain
+	Instance.new("UICorner", _0xMain).CornerRadius = UDim.new(0, 10)
 
 	local _0xNeon = Instance.new("UIStroke")
 	_0xNeon.Thickness = 2.5
@@ -738,10 +710,7 @@ local function _0xStartMainMenu()
 	_0xTopBar.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
 	_0xTopBar.BorderSizePixel = 0
 	_0xTopBar.Parent = _0xMain
-
-	local _0xTopCorner = Instance.new("UICorner")
-	_0xTopCorner.CornerRadius = UDim.new(0, 10)
-	_0xTopCorner.Parent = _0xTopBar
+	Instance.new("UICorner", _0xTopBar).CornerRadius = UDim.new(0, 10)
 
 	local _0xTitle = Instance.new("TextLabel")
 	_0xTitle.Size = UDim2.new(0.7, 0, 1, 0)
@@ -814,7 +783,6 @@ local function _0xStartMainMenu()
 		return _0xBtn
 	end
 
-	-- Fitur Search Map / File JSON VIP
 	local _0xSearchBox = Instance.new("TextBox")
 	_0xSearchBox.Size = UDim2.new(1, 0, 0, 22)
 	_0xSearchBox.Position = UDim2.new(0, 0, 0, 0)
@@ -1012,45 +980,121 @@ local function _0xStartMainMenu()
 		return false
 	end
 
-	local function _0xEncodeSpaces(_0xStr) return (_0xStr:gsub(" ", "%%20")) end
+	local function _0xEncodeSpaces(_0xStr)
+		return (_0xStr:gsub(" ", "%%20"))
+	end
 
 	local function _0xFormatLabelFromFile(_0xFileName)
 		local _0xBase = _0xFileName:gsub("%.json$", ""):gsub("[._-]+", " "):gsub("^%s*(.-)%s*$", "%1")
-		local _0xFormatted = _0xBase:gsub("(%a)([%w']*)", function(_0xF, _0xR) return string.upper(_0xF) .. string.lower(_0xR) end)
+		local _0xFormatted = _0xBase:gsub("(%a)([%w']*)", function(_0xF, _0xR)
+			return string.upper(_0xF) .. string.lower(_0xR)
+		end)
 		return (_0xFormatted ~= "" and _0xFormatted) or _0xFileName
 	end
 
+	local function _0xHttpGetSafe(_0xUrl)
+		local _0xOk, _0xRes = pcall(function()
+			return game:HttpGet(_0xUrl, true)
+		end)
+		if _0xOk and type(_0xRes) == "string" and #_0xRes > 0 then
+			return true, _0xRes
+		end
+		local _0xOk2, _0xRes2 = pcall(function()
+			return game:HttpGet(_0xUrl)
+		end)
+		if _0xOk2 and type(_0xRes2) == "string" and #_0xRes2 > 0 then
+			return true, _0xRes2
+		end
+		return false, tostring(_0xRes2 or _0xRes or "HttpGet gagal")
+	end
+
+	-- Mengembalikan: listMaps, isFromIndex, statusDetail
 	local function _0xFetchReleaseAssetList()
-		local _0xOk, _0xRawApi = pcall(function() return game:HttpGet(_0xReleaseApiUrl) end)
-		if _0xOk and type(_0xRawApi) == "string" and #_0xRawApi > 0 then
-			_0xRawApi = _0xRawApi:gsub("^\239\187\191", "")
-			local _0xDecOk, _0xDecoded = pcall(function() return _0xHttpService:JSONDecode(_0xRawApi) end)
-			if _0xDecOk and type(_0xDecoded) == "table" and type(_0xDecoded.assets) == "table" then
-				local _0xFound = {}
-				for _, _0xAsset in ipairs(_0xDecoded.assets) do
-					if type(_0xAsset) == "table" and type(_0xAsset.name) == "string" and _0xAsset.name:match("%.json$") then
-						local _0xUrl = (type(_0xAsset.browser_download_url) == "string" and _0xAsset.browser_download_url ~= "")
-							and _0xAsset.browser_download_url or (_0xReleaseBaseUrl .. _0xEncodeSpaces(_0xAsset.name))
-						table.insert(_0xFound, { label = _0xFormatLabelFromFile(_0xAsset.name), file = _0xAsset.name, url = _0xUrl })
-					end
+		local _0xCacheBustUrl = _0xIndexRawUrl .. "?t=" .. tostring(os.time())
+		local _0xOk, _0xRawIndex = _0xHttpGetSafe(_0xCacheBustUrl)
+		if not _0xOk then
+			_0xOk, _0xRawIndex = _0xHttpGetSafe(_0xIndexRawUrl)
+		end
+
+		if not _0xOk then
+			local _0xFallbackCopy = {}
+			for _, _0xItem in ipairs(_0xFallbackMaps) do
+				table.insert(_0xFallbackCopy, {
+					label = _0xItem.label,
+					file = _0xItem.file,
+					url = _0xReleaseBaseUrl .. _0xEncodeSpaces(_0xItem.file),
+				})
+			end
+			return _0xFallbackCopy, false, "Gagal ambil maps_vip.json: " .. tostring(_0xRawIndex)
+		end
+
+		_0xRawIndex = _0xRawIndex:gsub("^\239\187\191", "")
+		local _0xDecOk, _0xDecoded = pcall(function()
+			return _0xHttpService:JSONDecode(_0xRawIndex)
+		end)
+
+		if not _0xDecOk or type(_0xDecoded) ~= "table" then
+			local _0xFallbackCopy = {}
+			for _, _0xItem in ipairs(_0xFallbackMaps) do
+				table.insert(_0xFallbackCopy, {
+					label = _0xItem.label,
+					file = _0xItem.file,
+					url = _0xReleaseBaseUrl .. _0xEncodeSpaces(_0xItem.file),
+				})
+			end
+			return _0xFallbackCopy, false, "JSON maps_vip.json tidak valid"
+		end
+
+		local _0xFound = {}
+		local _0xSeen = {}
+		for _, _0xEntry in ipairs(_0xDecoded) do
+			local _0xFileName = type(_0xEntry) == "table" and _0xEntry.file or _0xEntry
+			if type(_0xFileName) == "string" then
+				_0xFileName = _0xFileName:match("^%s*(.-)%s*$")
+				if _0xFileName ~= "" and not _0xFileName:match("%.json$") then
+					_0xFileName = _0xFileName .. ".json"
 				end
-				table.sort(_0xFound, function(_0xA, _0xB) return string.lower(_0xA.label) < string.lower(_0xB.label) end)
-				if #_0xFound > 0 then return _0xFound, true end
+				if _0xFileName ~= "" and not _0xSeen[_0xFileName] then
+					_0xSeen[_0xFileName] = true
+					local _0xLabel = (type(_0xEntry) == "table" and type(_0xEntry.label) == "string" and _0xEntry.label ~= "")
+						and _0xEntry.label
+						or _0xFormatLabelFromFile(_0xFileName)
+					table.insert(_0xFound, {
+						label = _0xLabel,
+						file = _0xFileName,
+						url = _0xReleaseBaseUrl .. _0xEncodeSpaces(_0xFileName),
+					})
+				end
 			end
 		end
-		local _0xFallbackCopy = {}
-		for _, _0xItem in ipairs(_0xFallbackMaps) do
-			table.insert(_0xFallbackCopy, { label = _0xItem.label, file = _0xItem.file, url = _0xReleaseBaseUrl .. _0xEncodeSpaces(_0xItem.file) })
+
+		table.sort(_0xFound, function(_0xA, _0xB)
+			return string.lower(_0xA.label) < string.lower(_0xB.label)
+		end)
+
+		if #_0xFound == 0 then
+			local _0xFallbackCopy = {}
+			for _, _0xItem in ipairs(_0xFallbackMaps) do
+				table.insert(_0xFallbackCopy, {
+					label = _0xItem.label,
+					file = _0xItem.file,
+					url = _0xReleaseBaseUrl .. _0xEncodeSpaces(_0xItem.file),
+				})
+			end
+			return _0xFallbackCopy, false, "maps_vip.json kosong"
 		end
-		return _0xFallbackCopy, false
+
+		return _0xFound, true, "OK"
 	end
 
 	local function _0xFetchReleaseJson(_0xMapInfo)
 		local _0xKey = _0xMapInfo.file
-		if _0xRawJsonCache[_0xKey] then return true, _0xRawJsonCache[_0xKey] end
+		if _0xRawJsonCache[_0xKey] then
+			return true, _0xRawJsonCache[_0xKey]
+		end
 		local _0xUrl = _0xMapInfo.url or (_0xReleaseBaseUrl .. _0xEncodeSpaces(_0xKey))
-		local _0xOk, _0xBody = pcall(function() return game:HttpGet(_0xUrl) end)
-		if not _0xOk or type(_0xBody) ~= "string" or #_0xBody == 0 then
+		local _0xOk, _0xBody = _0xHttpGetSafe(_0xUrl)
+		if not _0xOk then
 			return false, "Gagal ambil JSON (" .. tostring(_0xBody) .. ")"
 		end
 		_0xBody = _0xBody:gsub("^\239\187\191", "")
@@ -1066,6 +1110,7 @@ local function _0xStartMainMenu()
 				_0xChild:Destroy()
 			end
 		end
+
 		for _, _0xMapInfo in ipairs(_0xMapList) do
 			local _0xDisp = _0xMapInfo.label
 			local _0xFB = Instance.new("TextButton")
@@ -1083,7 +1128,7 @@ local function _0xStartMainMenu()
 			_0xFB.MouseButton1Click:Connect(function()
 				if _0xEnforceTrialOrKick() or _0xIsFetchingMap then return end
 				_0xIsFetchingMap = true
-				_0xStatusLbl.Text = "Status: Mengunduh [" .. _0xDisp .. "]..."
+				_0xStatusLbl.Text = "Status: Mengunduh [" .. _0xDisp .. "] (" .. _0xMapInfo.file .. ")..."
 				_0xStatusLbl.TextColor3 = Color3.fromRGB(0, 212, 255)
 				task.spawn(function()
 					local _0xOk, _0xContentOrErr = _0xFetchReleaseJson(_0xMapInfo)
@@ -1105,6 +1150,8 @@ local function _0xStartMainMenu()
 				end)
 			end)
 		end
+
+		_0xFileList.CanvasPosition = Vector2.zero
 		_0xApplySearchFilter()
 	end
 
@@ -1112,15 +1159,18 @@ local function _0xStartMainMenu()
 		if _0xIsRefreshingList then return end
 		_0xIsRefreshingList = true
 		if _0xShowFeedback then
-			_0xStatusLbl.Text = "Status: Mengambil daftar map dari GitHub..."
+			_0xStatusLbl.Text = "Status: Mengambil maps_vip.json..."
 			_0xStatusLbl.TextColor3 = Color3.fromRGB(0, 212, 255)
 		end
 		task.spawn(function()
-			local _0xMaps, _0xFromApi = _0xFetchReleaseAssetList()
+			local _0xMaps, _0xFromIndex, _0xDetail = _0xFetchReleaseAssetList()
 			_0xRenderMapButtons(_0xMaps)
-			if _0xShowFeedback then
-				_0xStatusLbl.Text = _0xFromApi and ("Status: " .. tostring(#_0xMaps) .. " map otomatis dimuat dari rilis.") or ("Status: Memakai daftar cadangan (" .. tostring(#_0xMaps) .. " map).")
-				_0xStatusLbl.TextColor3 = _0xFromApi and Color3.fromRGB(112, 224, 0) or Color3.fromRGB(255, 183, 3)
+			if _0xFromIndex then
+				_0xStatusLbl.Text = "Status: " .. tostring(#_0xMaps) .. " map dimuat dari maps_vip.json"
+				_0xStatusLbl.TextColor3 = Color3.fromRGB(112, 224, 0)
+			else
+				_0xStatusLbl.Text = "Status: Fallback (" .. tostring(#_0xMaps) .. ") | " .. tostring(_0xDetail)
+				_0xStatusLbl.TextColor3 = Color3.fromRGB(255, 183, 3)
 			end
 			_0xIsRefreshingList = false
 		end)
@@ -1257,7 +1307,7 @@ local function _0xStartMainMenu()
 		_0xGui:Destroy()
 	end)
 
-	_0xLoadFiles(false)
+	_0xLoadFiles(true)
 end
 
 _0xShowKeyInputGate(_0xStartMainMenu)
