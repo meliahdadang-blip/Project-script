@@ -388,6 +388,24 @@ local function _0xStartMainMenu()
 		pcall(makefolder, _0xFolderName)
 	end
 
+	-- Sumber aset map VIP dari GitHub Releases (tag V1.0-peta pada repo Skrip proyek)
+	local _0xReleaseBaseUrl = "https://github.com/meliahdadang-blip/Skrip%20proyek/releases/download/V1.0-peta/"
+	local _0xVipReleaseMaps = {
+		{ label = "Zoreni Obstacle", file = "ZORENI.OBSTACLE.json" },
+		{ label = "Abyssal V2", file = "abysalv2.json" },
+		{ label = "Amarta", file = "amarta.json" },
+		{ label = "Archadium", file = "archadium.json" },
+		{ label = "Archernar Obstacle", file = "ARCHERNAR.OBSTACLE.json" },
+		{ label = "Asbung", file = "asbung.json" },
+		{ label = "Asco", file = "asco.json" },
+		{ label = "Astrael", file = "astrael.json" },
+		{ label = "Astronex", file = "astronex.json" },
+		{ label = "Atreus", file = "atreus.json" },
+		{ label = "Bloodblue", file = "bloodblue.json" },
+	}
+	local _0xRawJsonCache = {}
+	local _0xIsFetchingMap = false
+
 	local _0xRecordedData = {}
 	local _0xVisualParts = {}
 	local _0xShowRoute = true
@@ -871,7 +889,6 @@ local function _0xStartMainMenu()
 	local _0xBtnFixRun  = _0xCreateBtn(_0xContent, "🏃 FIX RUN: [OFF]", Color3.fromRGB(60, 60, 75), 232, 0, 260, 26)
 	local _0xBtnLoop    = _0xCreateBtn(_0xContent, "🔁 AUTO LOOP: [OFF]", Color3.fromRGB(60, 60, 75), 262, 0, 260, 26)
 	local _0xBtnCekInfo = _0xCreateBtn(_0xContent, "⏱ CEK WAKTU & UID", Color3.fromRGB(255, 183, 3), 292, 0, 260, 24)
-
 	_0xBtnCekInfo.TextColor3 = Color3.fromRGB(15, 15, 20)
 
 	_0xTrialLbl = Instance.new("TextLabel")
@@ -1054,6 +1071,29 @@ local function _0xStartMainMenu()
 		return false
 	end
 
+	local function _0xEncodeSpaces(_0xStr)
+		return (_0xStr:gsub(" ", "%%20"))
+	end
+
+	local function _0xFetchReleaseJson(_0xFileName)
+		if _0xRawJsonCache[_0xFileName] then
+			return true, _0xRawJsonCache[_0xFileName]
+		end
+
+		local _0xUrl = _0xReleaseBaseUrl .. _0xEncodeSpaces(_0xFileName)
+		local _0xOk, _0xBody = pcall(function()
+			return game:HttpGet(_0xUrl)
+		end)
+
+		if not _0xOk or type(_0xBody) ~= "string" or #_0xBody == 0 then
+			return false, "Gagal ambil JSON (" .. tostring(_0xBody) .. ")"
+		end
+
+		_0xBody = _0xBody:gsub("^\239\187\191", "")
+		_0xRawJsonCache[_0xFileName] = _0xBody
+		return true, _0xBody
+	end
+
 	local function _0xLoadFiles()
 		_0xFileEntries = {}
 		_0xNoMatchLbl.Visible = false
@@ -1063,69 +1103,67 @@ local function _0xStartMainMenu()
 				_0xChild:Destroy()
 			end
 		end
-		if listfiles and isfolder and isfolder(_0xFolderName) then
-			local _0xFiles = listfiles(_0xFolderName)
-			local _0xCnt = 0
-			for _, _0xPath in ipairs(_0xFiles) do
-				local _0xFileName = _0xPath:match("[^/\\]+$") or _0xPath
-				if _0xFileName:match("%.json$") then
-					_0xCnt = _0xCnt + 1
-					local _0xDisp = _0xFileName:sub(1, -6)
-					local _0xFB = Instance.new("TextButton")
-					_0xFB.Size = UDim2.new(1, 0, 0, 24)
-					_0xFB.BackgroundColor3 = Color3.fromRGB(38, 38, 50)
-					_0xFB.Text = "📄 " .. _0xDisp
-					_0xFB.TextColor3 = Color3.fromRGB(220, 220, 220)
-					_0xFB.Font = Enum.Font.Gotham
-					_0xFB.TextSize = 9
-					_0xFB.TextXAlignment = Enum.TextXAlignment.Left
-					_0xFB.Parent = _0xFileList
-					Instance.new("UICorner", _0xFB).CornerRadius = UDim.new(0, 4)
 
-					table.insert(_0xFileEntries, {
-						name = _0xDisp,
-						button = _0xFB,
-					})
+		for _, _0xMapInfo in ipairs(_0xVipReleaseMaps) do
+			local _0xDisp = _0xMapInfo.label
+			local _0xFileName = _0xMapInfo.file
 
-					_0xFB.MouseButton1Click:Connect(function()
-						local _0xS, _0xContent = pcall(readfile, _0xPath)
-						if _0xS and _0xContent then
-							if _0xParseJSON(_0xContent) then
-								_0xStatusLbl.Text = "Status: Loaded [" .. _0xDisp .. "] (" .. #_0xRecordedData .. " Frame)"
-								_0xStatusLbl.TextColor3 = Color3.fromRGB(0, 255, 127)
-							else
-								_0xStatusLbl.Text = "Status: Format JSON tidak valid!"
-								_0xStatusLbl.TextColor3 = Color3.fromRGB(255, 75, 75)
-							end
+			local _0xFB = Instance.new("TextButton")
+			_0xFB.Size = UDim2.new(1, 0, 0, 24)
+			_0xFB.BackgroundColor3 = Color3.fromRGB(38, 38, 50)
+			_0xFB.Text = "🌐 " .. _0xDisp
+			_0xFB.TextColor3 = Color3.fromRGB(220, 220, 220)
+			_0xFB.Font = Enum.Font.Gotham
+			_0xFB.TextSize = 9
+			_0xFB.TextXAlignment = Enum.TextXAlignment.Left
+			_0xFB.Parent = _0xFileList
+			Instance.new("UICorner", _0xFB).CornerRadius = UDim.new(0, 4)
+
+			table.insert(_0xFileEntries, {
+				name = _0xDisp,
+				button = _0xFB,
+			})
+
+			_0xFB.MouseButton1Click:Connect(function()
+				if _0xEnforceTrialOrKick() then return end
+				if _0xIsFetchingMap then
+					_0xStatusLbl.Text = "Status: Tunggu proses load map selesai..."
+					_0xStatusLbl.TextColor3 = Color3.fromRGB(255, 183, 3)
+					return
+				end
+
+				_0xIsFetchingMap = true
+				_0xStatusLbl.Text = "Status: Mengunduh [" .. _0xDisp .. "]..."
+				_0xStatusLbl.TextColor3 = Color3.fromRGB(0, 212, 255)
+
+				task.spawn(function()
+					local _0xOk, _0xContentOrErr = _0xFetchReleaseJson(_0xFileName)
+					if _0xOk then
+						_0xStatusLbl.Text = "Status: Memproses [" .. _0xDisp .. "]..."
+						task.wait()
+						if _0xParseJSON(_0xContentOrErr) then
+							_0xStatusLbl.Text = "Status: Loaded [" .. _0xDisp .. "] (" .. #_0xRecordedData .. " Frame)"
+							_0xStatusLbl.TextColor3 = Color3.fromRGB(0, 255, 127)
 						else
-							_0xStatusLbl.Text = "Status: Gagal membaca file!"
+							_0xStatusLbl.Text = "Status: Format JSON tidak valid!"
 							_0xStatusLbl.TextColor3 = Color3.fromRGB(255, 75, 75)
 						end
-					end)
-				end
-			end
-			if _0xCnt == 0 then
-				local _0xEmp = Instance.new("TextLabel")
-				_0xEmp.Size = UDim2.new(1, 0, 0, 24)
-				_0xEmp.BackgroundTransparency = 1
-				_0xEmp.Text = "Tidak ada file JSON di folder " .. _0xFolderName
-				_0xEmp.TextColor3 = Color3.fromRGB(150, 150, 150)
-				_0xEmp.Font = Enum.Font.Gotham
-				_0xEmp.TextSize = 8
-				_0xEmp.Parent = _0xFileList
-			end
-
-			_0xApplySearchFilter()
-		else
-			_0xStatusLbl.Text = "Status: Folder tidak ditemukan!"
-			_0xStatusLbl.TextColor3 = Color3.fromRGB(255, 75, 75)
+					else
+						_0xStatusLbl.Text = "Status: " .. tostring(_0xContentOrErr)
+						_0xStatusLbl.TextColor3 = Color3.fromRGB(255, 75, 75)
+					end
+					_0xIsFetchingMap = false
+				end)
+			end)
 		end
+
+		_0xApplySearchFilter()
 	end
 
 	_0xBtnRefresh.MouseButton1Click:Connect(function()
 		if _0xEnforceTrialOrKick() then return end
 		_0xLoadFiles()
-		_0xStatusLbl.Text = "Status: Daftar file diperbarui."
+		_0xStatusLbl.Text = "Status: Daftar map VIP diperbarui."
 		_0xStatusLbl.TextColor3 = Color3.fromRGB(112, 224, 0)
 	end)
 
@@ -1203,7 +1241,7 @@ local function _0xStartMainMenu()
 	_0xBtnPlay.MouseButton1Click:Connect(function()
 		if _0xEnforceTrialOrKick() then return end
 		if #_0xRecordedData == 0 then
-			_0xStatusLbl.Text = "Status: Pilih file JSON terlebih dahulu!"
+			_0xStatusLbl.Text = "Status: Pilih map terlebih dahulu!"
 			_0xStatusLbl.TextColor3 = Color3.fromRGB(255, 75, 75)
 			return
 		end
