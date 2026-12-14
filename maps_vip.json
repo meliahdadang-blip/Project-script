@@ -104,5 +104,7 @@
   "Aysland.json",
   "valhala.json",
   "suorvindr.json",
-  "piabung.obstacle.json"
+  "piabung.obstacle.json",
+  "fcl.obstacle.vip.json",
+  "fcl.obstacle.free.json"
 ]
